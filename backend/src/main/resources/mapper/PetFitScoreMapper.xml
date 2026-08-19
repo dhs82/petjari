@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.PetFitScoreMapper">
+
+  <select id="findCoordinates" resultType="map">
+    SELECT latitude, longitude
+      FROM properties
+     WHERE id = #{propertyId}
+       AND deleted_at IS NULL
+  </select>
+
+  <select id="findPetPolicy" resultType="map">
+    SELECT pa.pet_allowed, pa.allowed_pet_types, pa.max_pet_size, pa.max_pet_count,
+           pa.extra_deposit, pa.has_elevator, pa.has_safety_gate, pa.has_non_slip_floor,
+           pa.has_balcony_safety, pa.has_pet_wash_station, pa.has_soundproofing,
+           pa.note, b.elevator_count AS official_elevator_count
+      FROM property_pet_policies pa
+      JOIN properties p ON p.id = pa.property_id
+      LEFT JOIN buildings b ON b.mgm_bldrgst_pk = p.building_pk
+     WHERE pa.property_id = #{propertyId}
+  </select>
+
+  <select id="countNearby" resultType="map">
+    SELECT facility_type, COUNT(*) AS cnt
+      FROM facilities
+     WHERE facility_type IN ('VETERINARY', 'WALKING_PARK', 'CONVENIENCE', 'PET_SERVICE', 'SUBWAY')
+       AND latitude BETWEEN #{minLat} AND #{maxLat}
+       AND longitude BETWEEN #{minLng} AND #{maxLng}
+       AND ST_Distance_Sphere(
+             POINT(longitude, latitude),
+             POINT(#{lng}, #{lat})
+           ) &lt;= #{radiusMeters}
+     GROUP BY facility_type
+  </select>
+
+  <insert id="saveScores" parameterType="map">
+    INSERT INTO property_pet_fit_scores (
+        property_id, total_score, access_score, pet_mobility_safety_score,
+        veterinary_score, walking_parks_score, daily_convenience_score, pet_services_score, transit_score,
+        grade, calculation_detail
+    )
+    VALUES (
+        #{propertyId}, #{total}, #{access}, #{petMobilitySafety},
+        #{veterinary}, #{walkingParks}, #{dailyConvenience}, #{petServices}, #{transit}, #{grade}, #{detail}
+    )
+    ON DUPLICATE KEY UPDATE
+        total_score = VALUES(total_score),
+        access_score = VALUES(access_score),
+        pet_mobility_safety_score = VALUES(pet_mobility_safety_score),
+        veterinary_score = VALUES(veterinary_score),
+        walking_parks_score = VALUES(walking_parks_score),
+        daily_convenience_score = VALUES(daily_convenience_score),
+        pet_services_score = VALUES(pet_services_score),
+        transit_score = VALUES(transit_score),
+        grade = VALUES(grade),
+        calculation_detail = VALUES(calculation_detail),
+        calculated_at = CURRENT_TIMESTAMP(6)
+  </insert>
+
+  <select id="findScores" resultType="map">
+    SELECT access_score, pet_mobility_safety_score,
+           veterinary_score, walking_parks_score, daily_convenience_score,
+           pet_services_score, transit_score, calculated_at
+      FROM property_pet_fit_scores
+     WHERE property_id = #{propertyId}
+  </select>
+
+  <select id="findActivePropertyIds" resultType="long">
+    SELECT id
+      FROM properties
+     WHERE deleted_at IS NULL
+       AND status = 'ACTIVE'
+     ORDER BY id
+  </select>
+
+  <select id="findWeights" resultType="map">
+    SELECT access_weight, pet_mobility_safety_weight,
+           veterinary_weight, walking_parks_weight, daily_convenience_weight, pet_services_weight, transit_weight
+      FROM user_pet_fit_weights
+     WHERE user_id = #{userId}
+  </select>
+
+  <insert id="saveWeights" parameterType="map">
+    INSERT INTO user_pet_fit_weights (
+        user_id, access_weight, pet_mobility_safety_weight,
+        veterinary_weight, walking_parks_weight, daily_convenience_weight, pet_services_weight, transit_weight
+    )
+    VALUES (
+        #{userId}, #{access}, #{petMobilitySafety}, #{veterinary}, #{walkingParks}, #{dailyConvenience},
+        #{petServices}, #{transit}
+    )
+    ON DUPLICATE KEY UPDATE
+        access_weight = VALUES(access_weight),
+        pet_mobility_safety_weight = VALUES(pet_mobility_safety_weight),
+        veterinary_weight = VALUES(veterinary_weight),
+        walking_parks_weight = VALUES(walking_parks_weight),
+        daily_convenience_weight = VALUES(daily_convenience_weight),
+        pet_services_weight = VALUES(pet_services_weight),
+        transit_weight = VALUES(transit_weight)
+  </insert>
+
+  <select id="findScoredProperties" resultType="map">
+    SELECT p.id, p.title, p.address, p.trade_type, p.property_type,
+           p.deposit_amount, p.monthly_rent, p.sale_amount, p.latitude, p.longitude,
+           pp.pet_allowed,
+           s.access_score, s.pet_mobility_safety_score, s.veterinary_score,
+           s.walking_parks_score, s.daily_convenience_score, s.pet_services_score, s.transit_score,
+           s.calculated_at
+      FROM properties p
+      JOIN regions r ON r.id = p.region_id
+      LEFT JOIN property_pet_fit_scores s ON s.property_id = p.id
+      LEFT JOIN property_pet_policies pp ON pp.property_id = p.id
+     WHERE p.deleted_at IS NULL
+       AND p.status = 'ACTIVE'
+       <if test="sido != null and sido != ''">
+         AND r.sido = #{sido}
+       </if>
+       <if test="sigungu != null and sigungu != ''">
+         AND r.sigungu = #{sigungu}
+       </if>
+       <if test="eupmyeondong != null and eupmyeondong != ''">
+         AND r.eupmyeondong = #{eupmyeondong}
+       </if>
+     ORDER BY p.created_at DESC
+     LIMIT #{limit}
+  </select>
+
+  <select id="findScoredDeals" resultType="map">
+    SELECT id, apt_name, umd_name, jibun, deal_type, deal_amount, monthly_rent,
+           exclusive_area_m2, floor, latitude, longitude, veterinary_score, walking_parks_score,
+           daily_convenience_score, pet_services_score, transit_score, total_score
+      FROM transaction_deals
+     WHERE 1 = 1
+       <if test="sidoCode != null and sidoCode != ''">
+         AND sigungu_cd LIKE CONCAT(#{sidoCode}, '%')
+       </if>
+       <if test="sigunguCode != null and sigunguCode != ''">
+         AND sigungu_cd = #{sigunguCode}
+       </if>
+       <if test="eupmyeondong != null and eupmyeondong != ''">
+         AND umd_name = #{eupmyeondong}
+       </if>
+     ORDER BY deal_date DESC, id DESC
+     LIMIT #{limit}
+  </select>
+</mapper>

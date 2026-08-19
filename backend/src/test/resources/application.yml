@@ -1,0 +1,94 @@
+server:
+  port: 0
+  servlet:
+    context-path: /petjari
+
+spring:
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      # H2(임베디드)이므로 BATCH_* 메타 테이블 자동 생성.
+      initialize-schema: always
+  flyway:
+    # 테스트는 H2 + schema.sql 을 쓴다. Flyway 마이그레이션은 MySQL 전용이므로 비활성.
+    enabled: false
+  sql:
+    init:
+      # src/test/resources/schema.sql 로 도메인 테이블 생성.
+      mode: always
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+petjari:
+  upload:
+    allowed-image-hosts: example.com
+  auth:
+    login-throttle:
+      max-failures: 5
+      lock-seconds: 300
+      retention-seconds: 1800
+      max-tracked-identifiers: 10000
+    jwt:
+      secret: petjari-test-jwt-secret-at-least-24-characters
+  batch:
+    datasource:
+      # 잡 + 외부 데이터용. 테스트는 인메모리 H2(MySQL 호환 모드).
+      url: jdbc:h2:mem:petjari;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+      username: sa
+      password: ""
+  external:
+    kakao-local:
+      base-url: http://localhost/unused-in-tests
+    news-rss:
+      feed-url-template: https://news.google.com/rss/search?q={query}&hl=ko&gl=KR&ceid=KR:ko
+      default-query: 테스트
+      user-agent: PetjariTest/1.0
+      max-results: 20
+      image-lookup-limit: 0
+      cache-ttl-seconds: 600
+      connect-timeout-ms: 1000
+      read-timeout-ms: 1000
+    hira-hospital:
+      base-url: http://localhost/unused-in-tests
+      operation: getHospBasisList
+      service-key: TEST_KEY
+      default-num-of-rows: 100
+      default-max-pages: 1
+      connect-timeout-ms: 2000
+      read-timeout-ms: 5000
+    disabled-facility:
+      base-url: http://localhost/unused-in-tests
+      operation: getDisConvFaclList
+      service-key: TEST_KEY
+      default-num-of-rows: 100
+      default-max-pages: 1
+      connect-timeout-ms: 2000
+      read-timeout-ms: 5000
+    building-register:
+      base-url: http://localhost/unused-in-tests
+      operation: getBrTitleInfo
+      service-key: TEST_KEY
+      connect-timeout-ms: 2000
+      read-timeout-ms: 5000
+    rtms-deal:
+      service-key: TEST_KEY
+      user-agent: TestAgent/1.0
+      connect-timeout-ms: 2000
+      read-timeout-ms: 5000
+      types:
+        APT_TRADE:
+          base-url: http://localhost/unused-in-tests
+          operation: getRTMSDataSvcAptTradeDev
+        APT_RENT:
+          base-url: http://localhost/unused-in-tests
+          operation: getRTMSDataSvcAptRent
+        RH_TRADE:
+          base-url: http://localhost/unused-in-tests
+          operation: getRTMSDataSvcRHTrade
+        RH_RENT:
+          base-url: http://localhost/unused-in-tests
+          operation: getRTMSDataSvcRHRent

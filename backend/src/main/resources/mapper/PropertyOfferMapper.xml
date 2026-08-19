@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.PropertyOfferMapper">
+
+  <select id="availableForAgent" resultType="map">
+    SELECT p.id, p.title, r.sigungu, r.eupmyeondong,
+           p.property_type, p.trade_type, p.area_m2, p.floor,
+           p.deposit_amount, p.monthly_rent, p.sale_amount, p.requested_conditions,
+           (SELECT COUNT(*)
+              FROM property_offers o
+             WHERE o.property_id = p.id
+               AND o.status IN ('PENDING','SELECTED')) AS competition_count,
+           (SELECT COUNT(*)
+              FROM property_offers o2
+             WHERE o2.property_id = p.id
+               AND o2.agent_user_id = #{agentUserId}) AS my_offer_count,
+           (p.agent_user_id = #{agentUserId}) AS is_mine
+      FROM properties p
+      JOIN regions r ON r.id = p.region_id
+     WHERE p.listing_type = 'BY_OWNER'
+       AND p.accepting_offers = TRUE
+       AND p.status = 'ACTIVE'
+       AND p.deleted_at IS NULL
+     ORDER BY p.created_at DESC
+     LIMIT #{limit}
+  </select>
+
+  <select id="sentByAgent" resultType="map">
+    SELECT o.id, p.title, p.trade_type,
+           o.offer_amount, o.monthly_rent, o.brokerage_fee_rate,
+           o.pet_policy_visit, o.status, o.created_at
+      FROM property_offers o
+      JOIN properties p ON p.id = o.property_id
+     WHERE o.agent_user_id = #{agentUserId}
+     ORDER BY o.created_at DESC
+  </select>
+
+  <select id="lockOfferablePropertyOwner" resultType="long">
+    SELECT p.agent_user_id
+      FROM properties p
+     WHERE p.id = #{propertyId}
+       AND p.listing_type = 'BY_OWNER'
+       AND p.accepting_offers = TRUE
+       AND p.status = 'ACTIVE'
+       AND p.deleted_at IS NULL
+       AND NOT EXISTS (
+             SELECT 1
+               FROM property_offers selected
+              WHERE selected.property_id = p.id
+                AND selected.status = 'SELECTED'
+           )
+     FOR UPDATE
+  </select>
+
+  <select id="findPropertyOwnerUserId" resultType="long">
+    SELECT agent_user_id
+      FROM properties
+     WHERE id = #{propertyId}
+       AND deleted_at IS NULL
+  </select>
+
+  <insert id="upsertPending" parameterType="map">
+    INSERT INTO property_offers
+          (property_id, agent_user_id, offer_amount, monthly_rent,
+           brokerage_fee_rate, pet_policy_visit, message, status)
+    VALUES (#{propertyId}, #{agentUserId}, #{offerAmount}, #{monthlyRent},
+           #{brokerageFeeRate}, #{petPolicyVisit}, #{message}, 'PENDING')
+    ON DUPLICATE KEY UPDATE
+           offer_amount = CASE WHEN status = 'PENDING' THEN VALUES(offer_amount) ELSE offer_amount END,
+           monthly_rent = CASE WHEN status = 'PENDING' THEN VALUES(monthly_rent) ELSE monthly_rent END,
+           brokerage_fee_rate = CASE WHEN status = 'PENDING' THEN VALUES(brokerage_fee_rate) ELSE brokerage_fee_rate END,
+           pet_policy_visit = CASE WHEN status = 'PENDING' THEN VALUES(pet_policy_visit) ELSE pet_policy_visit END,
+           message = CASE WHEN status = 'PENDING' THEN VALUES(message) ELSE message END,
+           updated_at = CASE WHEN status = 'PENDING' THEN CURRENT_TIMESTAMP(6) ELSE updated_at END
+  </insert>
+
+  <select id="ownerProperties" resultType="map">
+    SELECT p.id, p.title, r.sigungu, r.eupmyeondong,
+           p.property_type, p.trade_type, p.area_m2, p.floor,
+           p.deposit_amount, p.monthly_rent, p.sale_amount,
+           p.requested_conditions, p.accepting_offers,
+           (SELECT COUNT(*)
+              FROM property_offers o
+             WHERE o.property_id = p.id
+               AND o.status IN ('PENDING','SELECTED')) AS offer_count,
+           (SELECT pi.image_url
+              FROM property_images pi
+             WHERE pi.property_id = p.id
+             ORDER BY pi.sort_order
+             LIMIT 1) AS thumbnail
+      FROM properties p
+      JOIN regions r ON r.id = p.region_id
+     WHERE p.agent_user_id = #{ownerUserId}
+       AND p.listing_type = 'BY_OWNER'
+       AND p.deleted_at IS NULL
+     ORDER BY p.created_at DESC
+  </select>
+
+  <select id="countOwnedProperty" resultType="int">
+    SELECT COUNT(*)
+      FROM properties
+     WHERE id = #{propertyId}
+       AND agent_user_id = #{ownerUserId}
+       AND listing_type = 'BY_OWNER'
+       AND deleted_at IS NULL
+  </select>
+
+  <select id="offersForProperty" resultType="map">
+    SELECT o.id, o.offer_amount, o.monthly_rent, o.brokerage_fee_rate,
+           o.pet_policy_visit, o.message, o.status, o.created_at, p.trade_type,
+           u.name AS agent_name, ap.office_name, ap.career_years, ap.deal_count, ap.rating
+      FROM property_offers o
+      JOIN properties p ON p.id = o.property_id
+      JOIN users u ON u.id = o.agent_user_id
+      LEFT JOIN agent_profiles ap ON ap.user_id = o.agent_user_id
+     WHERE o.property_id = #{propertyId}
+       AND o.status != 'CLOSED'
+     ORDER BY (o.status = 'SELECTED') DESC,
+              o.brokerage_fee_rate IS NULL, o.brokerage_fee_rate ASC,
+              o.created_at DESC
+  </select>
+
+  <select id="findOwnedPropertyId" resultType="long">
+    SELECT o.property_id
+      FROM property_offers o
+      JOIN properties p ON p.id = o.property_id
+     WHERE o.id = #{offerId}
+       AND p.agent_user_id = #{ownerUserId}
+  </select>
+
+  <update id="claimPropertyForSelection">
+    UPDATE properties p
+       SET accepting_offers = FALSE
+     WHERE p.id = #{propertyId}
+       AND p.agent_user_id = #{ownerUserId}
+       AND p.listing_type = 'BY_OWNER'
+       AND p.accepting_offers = TRUE
+       AND p.status = 'ACTIVE'
+       AND p.deleted_at IS NULL
+       AND EXISTS (
+             SELECT 1
+               FROM property_offers candidate
+              WHERE candidate.id = #{offerId}
+                AND candidate.property_id = p.id
+                AND candidate.status = 'PENDING'
+           )
+       AND NOT EXISTS (
+             SELECT 1
+               FROM property_offers selected
+              WHERE selected.property_id = p.id
+                AND selected.status = 'SELECTED'
+           )
+  </update>
+
+  <update id="selectPendingOffer">
+    UPDATE property_offers o
+       SET status = 'SELECTED'
+     WHERE o.id = #{offerId}
+       AND o.property_id = #{propertyId}
+       AND o.status = 'PENDING'
+       AND EXISTS (
+             SELECT 1
+               FROM properties p
+              WHERE p.id = o.property_id
+                AND p.agent_user_id = #{ownerUserId}
+                AND p.listing_type = 'BY_OWNER'
+                AND p.accepting_offers = FALSE
+                AND p.status = 'ACTIVE'
+                AND p.deleted_at IS NULL
+           )
+  </update>
+
+  <update id="rejectOtherPendingOffers">
+    UPDATE property_offers o
+       SET status = 'REJECTED'
+     WHERE o.property_id = #{propertyId}
+       AND o.id != #{offerId}
+       AND o.status = 'PENDING'
+       AND EXISTS (
+             SELECT 1
+               FROM properties p
+              WHERE p.id = o.property_id
+                AND p.agent_user_id = #{ownerUserId}
+                AND p.listing_type = 'BY_OWNER'
+                AND p.accepting_offers = FALSE
+                AND p.status = 'ACTIVE'
+                AND p.deleted_at IS NULL
+           )
+  </update>
+
+  <update id="rejectPendingOffer">
+    UPDATE property_offers o
+       SET status = 'REJECTED'
+     WHERE o.id = #{offerId}
+       AND o.status = 'PENDING'
+       AND EXISTS (
+             SELECT 1
+               FROM properties p
+              WHERE p.id = o.property_id
+                AND p.agent_user_id = #{ownerUserId}
+                AND p.listing_type = 'BY_OWNER'
+                AND p.deleted_at IS NULL
+           )
+  </update>
+
+  <update id="closePendingRelatedToUser">
+    UPDATE property_offers
+       SET status = 'CLOSED'
+     WHERE status = 'PENDING'
+       AND (
+            agent_user_id = #{userId}
+            OR property_id IN (
+                 SELECT p.id
+                   FROM properties p
+                  WHERE p.agent_user_id = #{userId}
+               )
+           )
+  </update>
+</mapper>

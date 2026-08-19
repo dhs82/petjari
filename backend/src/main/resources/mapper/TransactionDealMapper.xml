@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.TransactionDealMapper">
+
+  <insert id="upsert" parameterType="map">
+    INSERT INTO transaction_deals
+      (deal_type, apt_name, sigungu_cd, umd_cd, umd_name, jibun, exclusive_area_m2, floor,
+       build_year, deal_amount, monthly_rent, deal_date, latitude, longitude,
+       veterinary_score, walking_parks_score, daily_convenience_score, pet_services_score, transit_score,
+       total_score, grade, source, source_hash, synced_at, created_at, updated_at)
+    VALUES
+      (#{dealType}, #{aptName}, #{sigunguCd}, #{umdCd}, #{umdName}, #{jibun}, #{area}, #{floor},
+       #{buildYear}, #{dealAmount}, #{monthlyRent}, #{dealDate}, #{latitude}, #{longitude},
+       #{veterinary}, #{walkingParks}, #{dailyConvenience}, #{petServices}, #{transit},
+       #{total}, #{grade}, 'MOLIT_RTMS', #{sourceHash}, CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6))
+    ON DUPLICATE KEY UPDATE
+       deal_amount = VALUES(deal_amount),
+       monthly_rent = VALUES(monthly_rent),
+       latitude = VALUES(latitude),
+       longitude = VALUES(longitude),
+       veterinary_score = VALUES(veterinary_score),
+       walking_parks_score = VALUES(walking_parks_score),
+       daily_convenience_score = VALUES(daily_convenience_score),
+       pet_services_score = VALUES(pet_services_score),
+       transit_score = VALUES(transit_score),
+       total_score = VALUES(total_score),
+       grade = VALUES(grade),
+       synced_at = CURRENT_TIMESTAMP(6),
+       updated_at = CURRENT_TIMESTAMP(6)
+  </insert>
+</mapper>

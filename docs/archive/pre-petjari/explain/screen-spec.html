@@ -1,0 +1,575 @@
+<!-- ARCHIVED: PETJARI 리팩터링 이전 기준선. 현재 제품/API/DB 계약이 아닙니다. -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>마루 화면정의서</title>
+<style>
+  :root{
+    --ink:#1f2937; --muted:#6b7280; --line:#cbd5e1; --soft:#f1f5f9;
+    --accent:#0d9488; --accent-d:#0f766e; --warn:#b45309; --bg:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Malgun Gothic","맑은 고딕","Segoe UI",sans-serif;
+    color:var(--ink); font-size:11px; line-height:1.5; background:#fff;
+  }
+  @page{ size:A4; margin:14mm 12mm; }
+  .page{ page-break-after:always; }
+  .page:last-child{ page-break-after:auto; }
+
+  h1{font-size:30px;margin:0 0 6px;}
+  h2{font-size:16px;margin:0;color:var(--accent-d);}
+  .sub{color:var(--muted);}
+
+  /* 표지 */
+  .cover{display:flex;flex-direction:column;justify-content:center;height:255mm;}
+  .cover .badge{display:inline-block;background:var(--accent);color:#fff;
+    border-radius:20px;padding:4px 14px;font-size:12px;width:max-content;}
+  .cover .meta{margin-top:30px;border-top:2px solid var(--ink);padding-top:14px;}
+  .cover .meta table{border-collapse:collapse;}
+  .cover .meta td{padding:4px 16px 4px 0;font-size:12px;}
+
+  /* 화면 헤더 */
+  .shead{display:flex;align-items:center;gap:10px;border-left:5px solid var(--accent);
+    padding:6px 10px;background:var(--soft);margin-bottom:10px;}
+  .shead .no{font-size:18px;font-weight:700;color:var(--accent-d);}
+  .shead .t{font-size:15px;font-weight:700;}
+  .shead .tags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
+  .tag{font-size:9.5px;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--muted);background:#fff;}
+  .tag.fr{color:var(--accent-d);border-color:var(--accent);}
+  .tag.auth{color:var(--warn);border-color:#f5c98a;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;}
+
+  /* 와이어프레임 */
+  .wf{border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff;}
+  .wf .top{background:var(--ink);color:#fff;font-size:9px;padding:3px 8px;display:flex;gap:6px;align-items:center;}
+  .wf .dot{width:7px;height:7px;border-radius:50%;background:#fff6;}
+  .wf .nav{display:flex;gap:8px;background:#0f766e;color:#fff;font-size:9px;padding:4px 8px;}
+  .wf .nav .sp{margin-left:auto;opacity:.85;}
+  .wf .body{padding:10px;}
+  .field{border:1px solid var(--line);border-radius:5px;padding:5px 7px;color:var(--muted);
+    background:#fbfdff;margin:4px 0;font-size:10px;}
+  .label{font-size:9.5px;color:var(--ink);font-weight:600;margin-top:6px;}
+  .btn{display:inline-block;border-radius:6px;padding:4px 12px;font-size:10px;font-weight:600;
+    border:1px solid var(--accent-d);}
+  .btn.primary{background:var(--accent);color:#fff;}
+  .btn.ghost{background:#fff;color:var(--accent-d);}
+  .btn.warn{background:#fff;color:var(--warn);border-color:#f5c98a;}
+  .btn.sm{padding:2px 8px;font-size:9px;}
+  .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .map{height:120px;border-radius:6px;border:1px dashed var(--line);
+    background:
+      radial-gradient(circle at 30% 40%, #fde68a 0 6px, transparent 7px),
+      radial-gradient(circle at 62% 55%, #fca5a5 0 6px, transparent 7px),
+      radial-gradient(circle at 48% 72%, #93c5fd 0 6px, transparent 7px),
+      linear-gradient(135deg,#eef2f7,#e2e8f0);
+    display:flex;align-items:flex-end;justify-content:flex-end;padding:6px;}
+  .card{border:1px solid var(--line);border-radius:6px;padding:6px;margin:5px 0;background:#fff;}
+  .card .ttl{font-weight:700;font-size:10px;}
+  .pill{display:inline-block;font-size:8.5px;border-radius:10px;padding:1px 7px;background:var(--soft);color:var(--accent-d);border:1px solid #cdeae6;}
+  .score{display:inline-block;font-weight:800;color:var(--accent-d);font-size:13px;}
+  .cn{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:9px;font-weight:700;margin-right:3px;vertical-align:middle;}
+  .slider{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--accent) 60%,#e2e8f0 60%);position:relative;margin:7px 0;}
+  .slider::after{content:"";position:absolute;left:58%;top:-3px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--accent-d);}
+
+  /* 우측: 동작/흐름 */
+  table.def{border-collapse:collapse;width:100%;font-size:9.5px;}
+  table.def th,table.def td{border:1px solid var(--line);padding:3px 5px;vertical-align:top;}
+  table.def th{background:var(--soft);text-align:left;}
+  table.def td code{font-size:9px;color:var(--accent-d);}
+  .flow{margin-top:8px;border:1px dashed var(--accent);border-radius:6px;padding:6px;background:#f0fdfa;font-size:9.5px;}
+  .flow b{color:var(--accent-d);}
+  .panel-h{font-size:10.5px;font-weight:700;margin:2px 0 4px;color:var(--ink);}
+  .legend td{padding:3px 6px;border:1px solid var(--line);}
+  .note{color:var(--muted);font-size:9px;margin-top:4px;}
+  .arr{color:var(--accent-d);font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- ===== 표지 ===== -->
+<section class="page cover">
+  <span class="badge">화면정의서 · Screen Definition</span>
+  <h1>마루 <span style="color:var(--accent-d)">MARU</span><br>화면정의서 &amp; 데이터 흐름</h1>
+  <div class="sub" style="font-size:14px;margin-top:6px;">휠체어 이용자·고령자·장애인을 위한 접근성 중심 부동산 웹</div>
+  <div class="meta">
+    <table>
+      <tr><td><b>문서</b></td><td>화면별 UI · 버튼 동작 · API · DB 테이블 매핑</td></tr>
+      <tr><td><b>범위</b></td><td>핵심 구현 화면 (인증 · 매물 · 접근성 · 커뮤니티 · 관리자)</td></tr>
+      <tr><td><b>기술</b></td><td>Vue 3 + Vite (frontend) · Spring Boot 3.4 (backend) · MySQL 8</td></tr>
+      <tr><td><b>API base</b></td><td><code>/maru/api</code> · 세션 인증(쿠키)</td></tr>
+      <tr><td><b>작성일</b></td><td>2026-06-05</td></tr>
+    </table>
+  </div>
+
+  <div style="margin-top:26px;">
+    <div class="panel-h">범례</div>
+    <table class="legend" style="border-collapse:collapse;font-size:10px;">
+      <tr>
+        <td><span class="cn">1</span> 버튼/요소 번호 (아래 동작표와 연결)</td>
+        <td><span class="btn primary sm">주요 동작</span> 생성·저장</td>
+        <td><span class="btn ghost sm">보조</span> 조회·이동</td>
+        <td><span class="btn warn sm">위험</span> 삭제·탈퇴</td>
+      </tr>
+      <tr>
+        <td><b>R</b> = DB→화면(읽기)</td>
+        <td><b>W</b> = 화면→DB(쓰기)</td>
+        <td><span class="arr">→</span> 데이터 흐름 방향</td>
+        <td><span class="pill">접근성 점수</span> 개인화 항목</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 01 로그인 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">01</span><span class="t">로그인</span>
+    <div class="tags"><span class="tag">/login</span><span class="tag">guestOnly</span><span class="tag fr">인증</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/login</div>
+      <div class="nav">마루<span class="sp">로그인 · 회원가입</span></div>
+      <div class="body">
+        <div style="text-align:center;font-weight:800;font-size:14px;margin:6px 0;">로그인</div>
+        <div class="label">이메일</div><div class="field">you@example.com</div>
+        <div class="label">비밀번호</div><div class="field">••••••••</div>
+        <div style="margin-top:10px;"><span class="cn">1</span><span class="btn primary" style="width:100%;text-align:center;display:block;">로그인</span></div>
+        <div class="row" style="margin-top:8px;justify-content:space-between;">
+          <span><span class="cn">2</span><span class="btn ghost sm">회원가입</span></span>
+          <span><span class="cn">3</span><span class="btn ghost sm">비밀번호 찾기</span></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1</td><td>로그인</td><td>이메일+비밀번호 검증 → JWT 발급 → <b>홈으로 이동</b>. 실패 시 에러 메시지</td><td><code>POST /auth/login</code><br>users <b>R</b></td></tr>
+        <tr><td>2</td><td>회원가입</td><td>가입 화면으로 이동</td><td><code>→ /signup</code></td></tr>
+        <tr><td>3</td><td>비밀번호 찾기</td><td>찾기 화면으로 이동</td><td><code>→ /find-password</code></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> 입력 비밀번호를 <b>해시로 변환</b> → users.password_hash와 비교(원문 저장 안 함). 일치 시 JWT 발급 → 이후 모든 요청이 <code>Authorization: Bearer</code> 헤더로 인증.
+      </div>
+      <div class="note">※ 로그인 사용자가 접근하면 자동으로 홈으로 리다이렉트(guestOnly).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 02 회원가입 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">02</span><span class="t">회원가입</span>
+    <div class="tags"><span class="tag">/signup</span><span class="tag fr">인증</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/signup</div>
+      <div class="nav">마루<span class="sp">로그인 · 회원가입</span></div>
+      <div class="body">
+        <div style="text-align:center;font-weight:800;font-size:14px;margin:6px 0;">회원가입</div>
+        <div class="label">이메일</div><div class="field">you@example.com</div>
+        <div class="label">비밀번호</div><div class="field">8자 이상</div>
+        <div class="label">이름</div><div class="field">홍길동</div>
+        <div class="label">전화번호</div><div class="field">010-0000-0000</div>
+        <div class="label">회원 유형</div>
+        <div class="row"><span class="pill">일반(USER)</span><span class="pill">중개사(AGENT)</span></div>
+        <div style="margin-top:10px;"><span class="cn">1</span><span class="btn primary" style="width:100%;text-align:center;display:block;">가입하기</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1</td><td>가입하기</td><td>유효성 검사 → 계정 생성 → <b>로그인 화면 이동</b>. 이메일 중복 시 거부</td><td><code>POST /auth/signup</code><br>users <b>W</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> 비밀번호는 <b>BCrypt 해시</b>로 변환해 users.password_hash에 저장(평문 미저장). 기본값 <code>status=ACTIVE</code>, <code>role=USER</code>.<br>
+        ⚠️ <b>user_accessibility_weights는 만들지 않음</b> — 가중치를 직접 설정할 때 지연 생성(1:0..1).
+      </div>
+      <div class="note">※ 이메일은 UNIQUE(uk_users_email) → 중복 가입 차단.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 03 지도 탐색 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">03</span><span class="t">지도 탐색</span>
+    <div class="tags"><span class="tag">/map</span><span class="tag fr">FR-036~038</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/map</div>
+      <div class="nav">마루<span class="sp">지도 · 매물 · 접근성</span></div>
+      <div class="body">
+        <div class="row"><span class="cn">1</span><div class="field" style="flex:1;margin:0;">지역/필터 (시도·구·거래유형)</div></div>
+        <div class="map"><span class="pill">📍 매물·시설 핀</span></div>
+        <div class="row" style="justify-content:flex-end;margin-top:4px;">
+          <span class="cn">2</span><span class="btn ghost sm">매물</span>
+          <span class="btn ghost sm">실거래</span><span class="btn ghost sm">주변시설</span>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <span class="ttl">역삼 OO빌라 <span class="pill">월세</span></span>
+            <span><span class="cn">3</span>♡</span>
+          </div>
+          <div class="row" style="justify-content:space-between;">
+            <span class="note">보증금 1,000 / 월 60</span>
+            <span><span class="cn">4</span>접근성 <span class="score">78</span><span class="pill">B</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1</td><td>지역/필터</td><td>조건에 맞는 매물 핀을 지도에 표시</td><td><code>GET /properties</code><br>properties, regions, scores, images <b>R</b></td></tr>
+        <tr><td>2</td><td>레이어 탭</td><td>매물 / 실거래 / 주변시설 핀 전환</td><td><code>GET /sigungu-coords</code> <code>/environment</code><br>facilities <b>R</b></td></tr>
+        <tr><td>3</td><td>♡ 하트</td><td>관심 추가/해제 토글</td><td><code>POST·DELETE /favorites/{id}</code><br>property_favorites <b>W</b></td></tr>
+        <tr><td>4</td><td>접근성 점수</td><td>매물 클릭 → <b>내 가중치 적용 점수</b>·후기 표시</td><td><code>GET /properties/{id}/accessibility-score</code><br>scores + weights <b>R</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> 매물 핀(<b>properties</b>) + 저장된 카테고리 점수(<b>property_accessibility_scores</b>)를 읽고, 클릭 시 <b>user_accessibility_weights</b>(내 가중치)로 종합점수를 <b>즉석 계산</b> → 같은 매물도 사람마다 다른 점수.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 04 매물 등록 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">04</span><span class="t">매물 등록</span>
+    <div class="tags"><span class="tag">/properties/new</span><span class="tag auth">중개사</span><span class="tag fr">FR-013~018</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/properties/new</div>
+      <div class="nav">마루<span class="sp">매물 등록</span></div>
+      <div class="body">
+        <div class="label">기본정보 (제목·유형·거래·가격)</div>
+        <div class="field">역삼 OO빌라 · 월세 · 1,000/60</div>
+        <div class="label">위치 (주소·상세)</div><div class="field">서울 강남구 …  / 101동 302호</div>
+        <div class="label">접근성 측정값 <span class="pill">점수 산정 입력</span></div>
+        <div class="row"><div class="field" style="flex:1;margin:2px 0;">현관문폭 82cm</div><div class="field" style="flex:1;margin:2px 0;">휠체어 접근 ✓</div></div>
+        <div class="row"><div class="field" style="flex:1;margin:2px 0;">경사로 ✓</div><div class="field" style="flex:1;margin:2px 0;">엘리베이터 ✓</div></div>
+        <div class="label"><span class="cn">1</span>사진 업로드</div><div class="field">📷 image1.jpg · image2.jpg …</div>
+        <div style="margin-top:8px;"><span class="cn">2</span><span class="btn primary" style="width:100%;text-align:center;display:block;">등록하기</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1</td><td>사진 업로드</td><td>매물 이미지 N장 첨부</td><td>property_images <b>W</b></td></tr>
+        <tr><td>2</td><td>등록하기</td><td>한 번에 매물+접근성+이미지 저장 → <b>점수 자동 산정</b> → 관리 화면 이동</td><td><code>POST /properties</code><br>properties · property_accessibility · property_images <b>W</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>연쇄 흐름 (버튼 1번이 일으키는 일):</b><br>
+        properties <b>W</b> <span class="arr">→</span> property_accessibility <b>W</b> <span class="arr">→</span> property_images <b>W</b><br>
+        <span class="arr">→</span> [점수 산정] buildings(엘베) · facilities(반경 2km 개수) <b>R</b><br>
+        <span class="arr">→</span> property_accessibility_scores <b>W</b> (fail-soft)
+      </div>
+      <div class="note">※ 엘리베이터는 건축물대장(buildings)이 연결되면 공식 승강기수를 우선 적용.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 접근성 점수(개인화) ===== -->
+<section class="page">
+  <div class="shead"><span class="no">05</span><span class="t">접근성 점수 (개인화)</span>
+    <div class="tags"><span class="tag">/accessibility/scores</span><span class="tag fr">FR-025~028</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/accessibility/scores</div>
+      <div class="nav">마루<span class="sp">접근성 점수</span></div>
+      <div class="body">
+        <div class="panel-h">내 가중치 설정 <span class="pill">개인화</span></div>
+        <div class="label">엘리베이터</div><div class="slider"></div>
+        <div class="label">휠체어 진입</div><div class="slider"></div>
+        <div class="label">경사로</div><div class="slider"></div>
+        <div style="margin-top:4px;"><span class="cn">1</span><span class="btn primary sm">가중치 저장</span> <span class="cn">2</span><span class="btn ghost sm">내 점수순 조회</span></div>
+        <div class="card" style="margin-top:8px;">
+          <div class="row" style="justify-content:space-between;"><span class="ttl">역삼 OO빌라</span><span class="score">80<span class="pill">B</span></span></div>
+          <div class="note">엘베100 · 휠체어72 · 경사로86 · 주변100</div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;"><span class="ttl">실거래 — 삼성 △△아파트 <span class="pill">매매</span></span><span class="score">73<span class="pill">C</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1</td><td>가중치 저장</td><td>슬라이더 값 저장 → 이후 모든 점수가 내 기준으로</td><td><code>PUT /me/accessibility-weights</code><br>user_accessibility_weights <b>W</b></td></tr>
+        <tr><td>2</td><td>내 점수순 조회</td><td>지역 매물+실거래를 <b>내 가중치 점수순</b>으로 목록</td><td><code>GET /accessibility-search</code><br>scores · transaction_deals <b>R</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> 카테고리 점수(0~100)는 <b>미리 저장된 값</b>을 읽고, 종합점수는 <b>내 가중치로 정규화 가중평균</b>:<br>
+        <code>Σ(점수×가중치) / Σ(가중치)</code> (정보 없는 항목 제외). 매물·실거래가 한 목록에 섞여 표시.
+      </div>
+      <div class="note">※ 휠체어 사용자가 휠체어/경사로 가중치를 높이면 "주변은 좋아도 진입 불가"인 집이 낮게 정렬됨.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 06 관심 매물 / 매물 관리 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">06</span><span class="t">관심 매물 · 매물 관리</span>
+    <div class="tags"><span class="tag">/favorites</span><span class="tag">/properties/manage</span><span class="tag auth">로그인</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/favorites</div>
+      <div class="nav">마루<span class="sp">관심 매물</span></div>
+      <div class="body">
+        <div class="panel-h">내 관심 매물</div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;"><span class="ttl">역삼 OO빌라</span><span class="score">78<span class="pill">B</span></span></div>
+          <div class="row" style="justify-content:space-between;"><span class="note">보증금 1,000 / 월 60</span><span><span class="cn">1</span><span class="btn warn sm">관심 해제</span></span></div>
+        </div>
+        <div class="card"><div class="row" style="justify-content:space-between;"><span class="ttl">대치 □□오피스텔</span><span><span class="btn warn sm">관심 해제</span></span></div></div>
+        <hr style="border:none;border-top:1px dashed var(--line);margin:8px 0;">
+        <div class="panel-h">매물 관리 (중개사)</div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;"><span class="ttl">내 등록 매물 <span class="pill">ACTIVE</span></span>
+            <span><span class="cn">2</span><span class="btn ghost sm">수정</span> <span class="cn">3</span><span class="btn warn sm">삭제</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1</td><td>관심 해제</td><td>관심 목록에서 제거</td><td><code>DELETE /favorites/{id}</code><br>property_favorites <b>W</b></td></tr>
+        <tr><td>2</td><td>수정 (중개사)</td><td>내 매물 정보·접근성 수정 → 점수 재산정</td><td><code>PUT /properties/{id}</code><br>properties 등 <b>W</b></td></tr>
+        <tr><td>3</td><td>삭제 (중개사)</td><td>소프트 삭제(목록에서 숨김)</td><td><code>DELETE /properties/{id}</code><br>properties.deleted_at <b>W</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> 관심은 <b>property_favorites</b>(user_id+property_id 복합 PK, M:N)에서 읽고 쓴다. 매물 관리는 <code>agent_user_id=나</code>인 매물만 조회(<code>GET /properties/mine</code>).
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 07 신고 / 후기 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">07</span><span class="t">신고하기 · 후기</span>
+    <div class="tags"><span class="tag">/reports/new</span><span class="tag">/reviews</span><span class="tag fr">FR-044~047</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/reports/new</div>
+      <div class="nav">마루<span class="sp">커뮤니티 · 신고</span></div>
+      <div class="body">
+        <div class="panel-h">매물 신고</div>
+        <div class="label">대상 매물</div><div class="field">역삼 OO빌라</div>
+        <div class="label">신고 유형</div>
+        <div class="row"><span class="pill">허위매물</span><span class="pill">접근성 부정확</span></div>
+        <div class="label">사유</div><div class="field" style="height:32px;">경사로가 실제로는 없습니다…</div>
+        <div style="margin-top:8px;"><span class="cn">1</span><span class="btn primary sm">신고 접수</span></div>
+        <hr style="border:none;border-top:1px dashed var(--line);margin:8px 0;">
+        <div class="panel-h">접근성 후기</div>
+        <div class="card"><div class="ttl">휠체어로 방문 — 경사로 완만 ★★★★☆</div><div class="note">방문 검증 · userA</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1</td><td>신고 접수</td><td>신고 생성(<code>status=RECEIVED</code>) → 관리자 처리 대기</td><td><code>POST /reports/properties/{id}</code><br>reports <b>W</b></td></tr>
+        <tr><td>—</td><td>후기 목록</td><td>접근성 방문 후기 표시</td><td><code>GET /reviews</code><br>reviews <b>R</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> <b>reports</b>는 <code>property_id</code>·<code>review_id</code>가 둘 다 nullable(선택 FK) — 매물 신고면 review_id 비움, 후기 신고면 채움. 처리자(<code>handled_by</code>)는 관리자 화면에서 기록.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 08 관리자 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">08</span><span class="t">관리자 — 매물 승인 · 회원 · 신고</span>
+    <div class="tags"><span class="tag">/admin/*</span><span class="tag auth">ADMIN</span><span class="tag fr">FR-051~055</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/admin/properties</div>
+      <div class="nav">마루 · 관리자<span class="sp">회원 · 중개사 · 매물 · 신고</span></div>
+      <div class="body">
+        <div class="panel-h">매물 승인 대기</div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <span class="ttl">역삼 OO빌라 <span class="pill">PENDING</span></span>
+            <span><span class="cn">1</span><span class="btn primary sm">승인</span> <span class="cn">2</span><span class="btn warn sm">반려</span> <span class="cn">3</span><span class="btn ghost sm">삭제</span></span>
+          </div>
+        </div>
+        <hr style="border:none;border-top:1px dashed var(--line);margin:8px 0;">
+        <div class="panel-h">회원 관리</div>
+        <div class="card"><div class="row" style="justify-content:space-between;">
+          <span class="ttl">userA <span class="pill">USER</span></span>
+          <span><span class="cn">4</span><span class="btn ghost sm">권한변경</span> <span class="btn warn sm">정지/삭제</span></span></div></div>
+        <div class="panel-h">신고 처리</div>
+        <div class="card"><div class="row" style="justify-content:space-between;">
+          <span class="ttl">허위매물 신고 <span class="pill">RECEIVED</span></span>
+          <span><span class="cn">5</span><span class="btn primary sm">처리 완료</span></span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1·2</td><td>승인/반려</td><td>매물 노출 여부 결정(<code>ACTIVE/REJECTED</code>)</td><td><code>PATCH /admin/properties/{id}/status</code><br>properties <b>W</b></td></tr>
+        <tr><td>3</td><td>강제 삭제</td><td>관리자 권한 삭제</td><td><code>DELETE /admin/properties/{id}</code></td></tr>
+        <tr><td>4</td><td>권한/상태 변경</td><td>역할 변경·계정 정지/삭제</td><td><code>PATCH /admin/users/{id}/role</code><br>users <b>W</b></td></tr>
+        <tr><td>5</td><td>신고 처리</td><td>신고 상태·결과·처리자 기록</td><td><code>PATCH /admin/reports/{id}/status</code><br>reports <b>W</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> 매물 승인은 <b>properties.status</b>를 바꿔 <b>지도/검색 노출</b>을 결정한다(PENDING→ACTIVE). 중개사 관리 모드는 users + <b>agent_profiles</b>(사업자정보)를 함께 조회.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 09 회원 정보 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">09</span><span class="t">회원 정보</span>
+    <div class="tags"><span class="tag">/member</span><span class="tag auth">로그인</span><span class="tag fr">내 활동</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/member</div>
+      <div class="nav">마루<span class="sp">회원 정보</span></div>
+      <div class="body">
+        <div style="text-align:center;font-weight:800;font-size:14px;margin:6px 0;">내 정보</div>
+        <div class="label">이메일 <span class="note">(변경 불가)</span></div><div class="field" style="background:#f1f5f9;">you@example.com</div>
+        <div class="label">이름</div><div class="field">홍길동</div>
+        <div class="label">전화번호</div><div class="field">010-1234-5678</div>
+        <div class="label">새 비밀번호 <span class="note">(변경 시에만)</span></div><div class="field">••••••••</div>
+        <div style="margin-top:10px;"><span class="cn">1</span><span class="btn primary sm">저장</span></div>
+        <hr style="border:none;border-top:1px dashed var(--line);margin:10px 0;">
+        <div class="row" style="justify-content:space-between;">
+          <span class="note">계정을 더 이상 사용하지 않으면</span>
+          <span><span class="cn">2</span><span class="btn warn sm">회원 탈퇴</span></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>—</td><td>화면 진입</td><td>내 정보 불러오기</td><td><code>GET /member</code><br>users <b>R</b></td></tr>
+        <tr><td>1</td><td>저장</td><td>이름·전화·비밀번호 수정</td><td><code>PUT /member</code><br>users <b>W</b></td></tr>
+        <tr><td>2</td><td>회원 탈퇴</td><td>확인 후 탈퇴 처리 → 로그아웃</td><td><code>DELETE /member</code><br>users <b>W</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> 탈퇴는 행을 지우지 않고 <b>users.status='WITHDRAWN'</b> + <code>withdrawn_at</code> 기록(소프트 삭제) — FK로 엮인 후기·신고 기록을 보존하기 위함. 비밀번호 변경 시 <b>password_hash</b>만 갱신(평문 미저장).
+      </div>
+      <div class="note">※ 이메일은 식별 키라 변경 불가(읽기 전용).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 10 주변 시설 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">10</span><span class="t">주변 시설</span>
+    <div class="tags"><span class="tag">/nearby-facilities</span><span class="tag auth">로그인</span><span class="tag fr">LFR-001~010</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/nearby-facilities</div>
+      <div class="nav">마루<span class="sp">생활 데이터 · 주변 시설</span></div>
+      <div class="body">
+        <div class="label">기준 매물 선택</div>
+        <div class="row"><span class="cn">1</span><div class="field" style="flex:1;margin:0;">관심 매물 ▾  역삼 OO빌라</div></div>
+        <div class="map"><span class="pill">🏥 약국 🚌 핀</span></div>
+        <div class="row" style="margin-top:4px;">
+          <span class="cn">2</span><span class="btn ghost sm">병원</span><span class="btn ghost sm">약국</span>
+          <span class="btn ghost sm">교통</span><span class="btn ghost sm">편의</span>
+        </div>
+        <div class="card"><div class="row" style="justify-content:space-between;"><span class="ttl">🏥 OO병원</span><span class="note">320m</span></div></div>
+        <div class="card"><div class="row" style="justify-content:space-between;"><span class="ttl">🚌 역삼역 정류장</span><span class="note">150m</span></div></div>
+        <div class="card"><div class="row" style="justify-content:space-between;"><span class="ttl">♿ 장애인편의시설</span><span class="note">410m</span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1</td><td>기준 매물 선택</td><td>내 관심 매물 목록에서 중심점 선택</td><td><code>GET /favorites</code><br>property_favorites <b>R</b></td></tr>
+        <tr><td>2</td><td>시설 카테고리</td><td>병원/약국/교통/편의 핀·목록 전환</td><td><code>GET /hospitals</code> <code>/environment</code><br>facilities <b>R</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> 선택한 매물의 좌표를 중심으로 <b>facilities</b>(배치로 적재된 공공 시설 POI)를 <b>반경 내</b> 조회해 거리순 표시. 접근성 점수의 "주변 근접" 재료를 <b>사용자가 직접 지도로</b> 확인하는 화면.
+      </div>
+      <div class="note">※ facilities는 sync_jobs 배치가 채운다 — 이 화면은 그 결과만 읽는다(R).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 11 실거래가 검색 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">11</span><span class="t">실거래가 검색</span>
+    <div class="tags"><span class="tag">/search</span><span class="tag">레거시</span><span class="tag fr">시세</span></div>
+  </div>
+  <div class="grid">
+    <div class="wf">
+      <div class="top"><span class="dot"></span><span class="dot"></span> maru.app/search</div>
+      <div class="nav">마루<span class="sp">실거래가 검색</span></div>
+      <div class="body">
+        <div class="label">지역 선택</div>
+        <div class="row"><span class="cn">1</span><div class="field" style="flex:1;margin:0;">시도 ▾ 서울</div><div class="field" style="flex:1;margin:0;">시군구 ▾ 강남구</div></div>
+        <div class="map"><span class="pill">💰 실거래 핀</span></div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;"><span class="ttl">삼성 △△아파트 <span class="pill">매매</span></span><span class="score" style="font-size:11px;">12.5억</span></div>
+          <div class="note">전용 84.9㎡ · 12층 · 2026-05 거래 · 접근성 73(C)</div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;"><span class="ttl">역삼 ▢▢아파트 <span class="pill">전세</span></span><span class="score" style="font-size:11px;">6.0억</span></div>
+          <div class="note">전용 59.8㎡ · 8층 · 2026-04 거래</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-h">동작 정의</div>
+      <table class="def">
+        <tr><th>#</th><th>요소</th><th>동작 / 결과</th><th>API · 테이블</th></tr>
+        <tr><td>1</td><td>지역 선택</td><td>시군구의 실거래 목록·지도 핀 표시</td><td><code>GET /region-deals</code> <code>/deals</code><br>transaction_deals <b>R</b></td></tr>
+        <tr><td>—</td><td>지도 중심</td><td>선택 지역 좌표로 이동</td><td><code>GET /sigungu-coords</code><br>regions <b>R</b></td></tr>
+      </table>
+      <div class="flow">
+        <b>데이터 흐름:</b> <b>transaction_deals</b>(국토부 RTMS 배치)를 시군구 코드로 조회. 각 거래에 <b>접근성 점수가 미리 계산</b>돼 있어 시세와 접근성을 함께 본다(매물이 없는 지역도 표시).
+      </div>
+      <div class="note">※ SSAFY 베이스에서 온 레거시 화면 — 마루 접근성 데이터와 점진 통합 중.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 부록: 데이터 출처 ===== -->
+<section class="page">
+  <div class="shead"><span class="no">★</span><span class="t">부록 — 데이터는 어디서 오나</span></div>
+  <table class="def" style="font-size:10.5px;">
+    <tr><th>데이터</th><th>출처</th><th>관련 화면</th><th>테이블</th></tr>
+    <tr><td>회원·중개사</td><td>가입 입력</td><td>가입 / 회원 / 관리자</td><td>users, agent_profiles</td></tr>
+    <tr><td>매물 기본·가격·위치</td><td><b>중개사 입력</b></td><td>매물 등록/관리</td><td>properties</td></tr>
+    <tr><td>접근성 측정값(문폭·경사로·휠체어 접근)</td><td><b>중개사 실측 입력</b></td><td>매물 등록</td><td>property_accessibility</td></tr>
+    <tr><td>엘리베이터·층수</td><td>건축물대장 <b>공공 API 배치</b></td><td>매물 등록(보강)</td><td>buildings</td></tr>
+    <tr><td>주변 병원·학교·편의·장애인시설</td><td><b>공공 API 배치</b></td><td>지도/주변시설/점수</td><td>facilities</td></tr>
+    <tr><td>실거래가</td><td>국토부 RTMS <b>배치</b></td><td>접근성 점수/검색</td><td>transaction_deals</td></tr>
+    <tr><td>접근성 점수</td><td>입력+배치를 <b>산식으로 계산</b></td><td>지도/점수/관심</td><td>property_accessibility_scores</td></tr>
+    <tr><td>개인화 가중치</td><td><b>사용자 설정</b></td><td>접근성 점수</td><td>user_accessibility_weights</td></tr>
+  </table>
+  <div class="flow" style="margin-top:14px;">
+    <b>배치 → 화면 (화면 밖 흐름):</b> sync_jobs 시작 <span class="arr">→</span> staging_external_records(원본 적재) <span class="arr">→</span> content_hash 비교로 변경분만 <span class="arr">→</span> facilities / buildings / transaction_deals <span class="arr">→</span> 점수 재산정 <span class="arr">→</span> 화면에서 R.
+    <br>※ 배치 테이블(sync_jobs · staging · dead_letters)은 화면이 직접 읽지 않고 facilities/transaction_deals를 통해 간접적으로 닿는다.
+  </div>
+  <div class="note" style="margin-top:10px;">미구현(placeholder): 매물비교 · AI 이미지분석 · 접근성리포트 · 맞춤추천 · 가격예측 · 알림 · 통계 — 라우트/FR만 존재, 데이터 연결 전.</div>
+</section>
+
+</body>
+</html>

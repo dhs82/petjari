@@ -1,0 +1,11 @@
+dist/
+node_modules/
+.vite/
+coverage/
+*.lock
+package-lock.json
+
+# 디자인 기준본 — 절대 포맷·수정 금지 (원본 대조용)
+design-reference/
+# 기준본 style.css 를 통째 복사한 전역 스타일 — 한 글자도 바꾸지 않음
+src/assets/styles.css

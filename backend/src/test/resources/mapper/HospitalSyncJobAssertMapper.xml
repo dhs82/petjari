@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.HospitalSyncJobAssertMapper">
+
+  <select id="countHospitals" resultType="long">
+    SELECT COUNT(*) FROM facilities WHERE facility_type = 'HOSPITAL'
+  </select>
+
+  <select id="countHiraFacilities" resultType="long">
+    SELECT COUNT(*) FROM facilities WHERE source = 'HIRA'
+  </select>
+
+  <select id="countFacilitiesWithContentHash" resultType="long">
+    SELECT COUNT(*) FROM facilities WHERE content_hash IS NOT NULL
+  </select>
+
+  <select id="findHospitalLatitude" resultType="java.math.BigDecimal">
+    SELECT latitude
+      FROM facilities
+     WHERE facility_type = 'HOSPITAL'
+       AND external_id = #{externalId}
+  </select>
+
+  <select id="findHospitalLongitude" resultType="java.math.BigDecimal">
+    SELECT longitude
+      FROM facilities
+     WHERE facility_type = 'HOSPITAL'
+       AND external_id = #{externalId}
+  </select>
+
+  <select id="findSyncStatus" resultType="string">
+    SELECT status FROM sync_jobs
+  </select>
+
+  <select id="findSyncSource" resultType="string">
+    SELECT source FROM sync_jobs
+  </select>
+
+  <select id="findFetchedCount" resultType="long">
+    SELECT fetched_count FROM sync_jobs
+  </select>
+
+  <select id="findUpsertedCount" resultType="long">
+    SELECT upserted_count FROM sync_jobs
+  </select>
+
+  <select id="findFailedCount" resultType="long">
+    SELECT failed_count FROM sync_jobs
+  </select>
+</mapper>

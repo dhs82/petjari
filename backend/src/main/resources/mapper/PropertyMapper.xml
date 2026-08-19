@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.PropertyMapper">
+
+  <sql id="baseSelect">
+    SELECT p.id, p.title, p.description, p.property_type, p.trade_type, p.status, p.is_sold,
+           p.address, p.address_detail, p.latitude, p.longitude,
+           p.deposit_amount, p.monthly_rent, p.sale_amount, p.maintenance_fee,
+           p.area_m2, p.floor, p.total_floors, p.room_count, p.bathroom_count,
+           p.created_at, s.total_score AS pet_fit_score,
+           pp.pet_allowed, pp.allowed_pet_types, pp.max_pet_size, pp.max_pet_count,
+           pp.extra_deposit, pp.has_elevator, pp.has_safety_gate, pp.has_non_slip_floor,
+           pp.has_balcony_safety, pp.has_pet_wash_station, pp.has_soundproofing, pp.note,
+           r.sido, r.sigungu, r.eupmyeondong,
+           (SELECT pi.image_url
+              FROM property_images pi
+             WHERE pi.property_id = p.id
+             ORDER BY pi.sort_order ASC, pi.id ASC
+             LIMIT 1) AS thumbnail_url,
+           (SELECT COUNT(*)
+              FROM reviews rv
+             WHERE rv.property_id = p.id
+               AND rv.deleted_at IS NULL) AS review_count
+      FROM properties p
+      JOIN regions r ON r.id = p.region_id
+      LEFT JOIN property_pet_fit_scores s ON s.property_id = p.id
+      LEFT JOIN property_pet_policies pp ON pp.property_id = p.id
+     WHERE p.deleted_at IS NULL
+  </sql>
+
+  <select id="findForMap" resultType="map">
+    <include refid="baseSelect"/>
+       AND p.status = 'ACTIVE'
+       AND p.latitude IS NOT NULL
+       AND p.longitude IS NOT NULL
+       <if test="sido != null and sido != ''">
+         AND r.sido = #{sido}
+       </if>
+       <if test="sigungu != null and sigungu != ''">
+         AND r.sigungu = #{sigungu}
+       </if>
+       <if test="eupmyeondong != null and eupmyeondong != ''">
+         AND r.eupmyeondong = #{eupmyeondong}
+       </if>
+       <if test="sold != null">
+         AND p.is_sold = #{sold}
+       </if>
+     ORDER BY p.created_at DESC
+     LIMIT #{limit}
+  </select>
+
+  <select id="findById" resultType="map">
+    <include refid="baseSelect"/>
+       AND p.id = #{id}
+       AND p.status = 'ACTIVE'
+  </select>
+
+  <select id="findRecentViewedByUserId" resultType="map">
+    SELECT p.id, p.title, p.description, p.property_type, p.trade_type, p.status, p.is_sold,
+           p.address, p.address_detail, p.latitude, p.longitude,
+           p.deposit_amount, p.monthly_rent, p.sale_amount, p.maintenance_fee,
+           p.area_m2, p.floor, p.total_floors, p.room_count, p.bathroom_count,
+           p.created_at, s.total_score AS pet_fit_score,
+           pp.pet_allowed, pp.allowed_pet_types, pp.max_pet_size, pp.max_pet_count,
+           pp.extra_deposit, pp.has_elevator, pp.has_safety_gate, pp.has_non_slip_floor,
+           pp.has_balcony_safety, pp.has_pet_wash_station, pp.has_soundproofing, pp.note,
+           r.sido, r.sigungu, r.eupmyeondong,
+           (SELECT pi.image_url
+              FROM property_images pi
+             WHERE pi.property_id = p.id
+             ORDER BY pi.sort_order ASC, pi.id ASC
+             LIMIT 1) AS thumbnail_url,
+           (SELECT COUNT(*)
+              FROM reviews rv
+             WHERE rv.property_id = p.id
+               AND rv.deleted_at IS NULL) AS review_count
+      FROM property_view_histories pvh
+      JOIN properties p ON p.id = pvh.property_id
+      JOIN regions r ON r.id = p.region_id
+      LEFT JOIN property_pet_fit_scores s ON s.property_id = p.id
+      LEFT JOIN property_pet_policies pp ON pp.property_id = p.id
+     WHERE pvh.user_id = #{userId}
+       AND p.status = 'ACTIVE'
+       AND p.deleted_at IS NULL
+       AND p.latitude IS NOT NULL
+       AND p.longitude IS NOT NULL
+     ORDER BY pvh.viewed_at DESC, pvh.id DESC
+     LIMIT #{limit}
+  </select>
+
+  <select id="findManagedByAgentUserId" resultType="map">
+    SELECT p.id, p.title, p.property_type, p.trade_type, p.listing_type, p.status, p.is_sold,
+           p.address, p.deposit_amount, p.monthly_rent, p.sale_amount,
+           p.rejection_reason, p.created_at, p.updated_at,
+           (SELECT pi.image_url
+              FROM property_images pi
+             WHERE pi.property_id = p.id
+             ORDER BY pi.sort_order ASC, pi.id ASC
+             LIMIT 1) AS thumbnail_url
+      FROM properties p
+     WHERE p.deleted_at IS NULL
+       AND p.agent_user_id = #{agentUserId}
+     ORDER BY p.created_at DESC
+  </select>
+
+  <select id="findManagedById" resultType="map">
+    SELECT p.id, p.title, p.description, p.property_type, p.trade_type, p.listing_type, p.status, p.is_sold,
+           p.address, p.address_detail, p.latitude, p.longitude,
+           p.deposit_amount, p.monthly_rent, p.sale_amount, p.maintenance_fee,
+           p.area_m2, p.floor, p.total_floors, p.room_count, p.bathroom_count,
+           p.available_from, p.rejection_reason,
+           r.legal_dong_code, r.sido, r.sigungu, r.eupmyeondong
+      FROM properties p
+      JOIN regions r ON r.id = p.region_id
+     WHERE p.deleted_at IS NULL
+       AND p.id = #{id}
+       AND p.agent_user_id = #{agentUserId}
+  </select>
+
+  <select id="findAdminManaged" resultType="map">
+    SELECT p.id, p.title, p.property_type, p.trade_type, p.status, p.is_sold,
+           p.address, p.deposit_amount, p.monthly_rent, p.sale_amount,
+           p.rejection_reason, p.created_at, p.updated_at,
+           r.sido, r.sigungu, r.eupmyeondong,
+           u.name AS agent_name, u.email AS agent_email,
+           (SELECT pi.image_url
+              FROM property_images pi
+             WHERE pi.property_id = p.id
+             ORDER BY pi.sort_order ASC, pi.id ASC
+             LIMIT 1) AS thumbnail_url
+      FROM properties p
+      JOIN regions r ON r.id = p.region_id
+      JOIN users u ON u.id = p.agent_user_id
+     WHERE p.deleted_at IS NULL
+       <if test="status != null and status != ''">
+         AND p.status = #{status}
+       </if>
+     ORDER BY p.created_at DESC
+  </select>
+
+  <update id="updateAdminStatus" parameterType="map">
+    UPDATE properties
+       SET status = #{status},
+           rejection_reason =
+               CASE
+                 WHEN #{status} = 'REJECTED' THEN #{rejectionReason}
+                 ELSE NULL
+               END
+     WHERE id = #{id}
+       AND deleted_at IS NULL
+  </update>
+
+  <select id="findRegionId" parameterType="map" resultType="long">
+    SELECT id
+      FROM regions
+     WHERE (#{dongCode} IS NOT NULL AND legal_dong_code = #{dongCode})
+        OR (
+             sido = #{sido}
+         AND ((sigungu IS NULL AND #{sigungu} IS NULL) OR sigungu = #{sigungu})
+         AND ((eupmyeondong IS NULL AND #{dongName} IS NULL) OR eupmyeondong = #{dongName})
+        )
+     LIMIT 1
+  </select>
+
+  <insert id="insertRegion" parameterType="map" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO regions (sido, sigungu, eupmyeondong, legal_dong_code)
+    VALUES (#{sido}, #{sigungu}, #{dongName}, #{dongCode})
+  </insert>
+
+  <insert id="create" parameterType="map" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO properties (
+        agent_user_id, region_id, title, description, property_type, trade_type, status,
+        listing_type, accepting_offers, requested_conditions,
+        is_sold, address, address_detail, latitude, longitude,
+        deposit_amount, monthly_rent, sale_amount, maintenance_fee,
+        area_m2, floor, total_floors, room_count, bathroom_count, available_from
+    )
+    VALUES (
+        #{agentUserId}, #{regionId}, #{title}, #{description}, #{propertyType}, #{tradeType}, 'ACTIVE',
+        #{listingType}, #{acceptingOffers}, #{requestedConditions},
+        #{sold}, #{address}, #{addressDetail}, #{latitude}, #{longitude},
+        #{depositAmount}, #{monthlyRent}, #{saleAmount}, #{maintenanceFee},
+        #{areaM2}, #{floor}, #{totalFloors}, #{roomCount}, #{bathroomCount}, #{availableFrom}
+    )
+  </insert>
+
+  <update id="update" parameterType="map">
+    UPDATE properties
+       SET region_id = #{regionId},
+           title = #{title},
+           description = #{description},
+           property_type = #{propertyType},
+           trade_type = #{tradeType},
+           is_sold = #{sold},
+           address = #{address},
+           address_detail = #{addressDetail},
+           latitude = #{latitude},
+           longitude = #{longitude},
+           deposit_amount = #{depositAmount},
+           monthly_rent = #{monthlyRent},
+           sale_amount = #{saleAmount},
+           maintenance_fee = #{maintenanceFee},
+           area_m2 = #{areaM2},
+           floor = #{floor},
+           total_floors = #{totalFloors},
+           room_count = #{roomCount},
+           bathroom_count = #{bathroomCount},
+           available_from = #{availableFrom}
+     WHERE id = #{id}
+       AND deleted_at IS NULL
+  </update>
+
+  <delete id="deleteImages">
+    DELETE FROM property_images WHERE property_id = #{propertyId}
+  </delete>
+
+  <insert id="insertImage" parameterType="map">
+    INSERT INTO property_images (property_id, image_url, image_type, sort_order, is_aspect_distorted)
+    VALUES (#{propertyId}, #{imageUrl}, #{imageType}, #{sortOrder}, #{distorted})
+  </insert>
+
+  <delete id="deletePetPolicy">
+    DELETE FROM property_pet_policies WHERE property_id = #{propertyId}
+  </delete>
+
+  <insert id="insertPetPolicy" parameterType="map">
+    INSERT INTO property_pet_policies (
+        property_id, pet_allowed, allowed_pet_types, max_pet_size, max_pet_count, extra_deposit,
+        has_elevator, has_safety_gate, has_non_slip_floor, has_balcony_safety,
+        has_pet_wash_station, has_soundproofing, note
+    )
+    VALUES (
+        #{propertyId}, #{petAllowed}, #{allowedPetTypes}, #{maxPetSize}, #{maxPetCount}, #{extraDeposit},
+        #{hasElevator}, #{hasSafetyGate}, #{hasNonSlipFloor}, #{hasBalconySafety},
+        #{hasPetWashStation}, #{hasSoundproofing}, #{note}
+    )
+  </insert>
+
+  <delete id="deleteOptions">
+    DELETE FROM property_options WHERE property_id = #{propertyId}
+  </delete>
+
+  <insert id="insertOption" parameterType="map">
+    INSERT INTO property_options (property_id, option_type, source, confidence)
+    VALUES (#{propertyId}, #{optionType}, #{source}, #{confidence})
+  </insert>
+
+  <select id="findOptions" resultType="map">
+    SELECT option_type, source, confidence
+      FROM property_options
+     WHERE property_id = #{propertyId}
+     ORDER BY option_type
+  </select>
+
+  <select id="findRegistrant" resultType="map">
+    SELECT p.listing_type, u.name AS user_name, u.role AS user_role,
+           ap.office_name, ap.business_registration_no, ap.realtor_license_no,
+           ap.office_phone, ap.office_address, ap.verified
+      FROM properties p
+      JOIN users u ON u.id = p.agent_user_id
+      LEFT JOIN agent_profiles ap ON ap.user_id = u.id
+     WHERE p.id = #{propertyId}
+       AND p.deleted_at IS NULL
+       AND p.status = 'ACTIVE'
+  </select>
+
+  <update id="softDelete">
+    UPDATE properties
+       SET deleted_at = CURRENT_TIMESTAMP(6)
+     WHERE id = #{propertyId}
+       AND deleted_at IS NULL
+  </update>
+
+  <update id="closeOwnedListings">
+    UPDATE properties
+       SET accepting_offers = FALSE,
+           deleted_at = CURRENT_TIMESTAMP(6)
+     WHERE agent_user_id = #{ownerUserId}
+       AND deleted_at IS NULL
+  </update>
+
+  <select id="findImages" resultType="map">
+    SELECT image_url, image_type, sort_order, is_aspect_distorted
+      FROM property_images
+     WHERE property_id = #{propertyId}
+     ORDER BY sort_order ASC, id ASC
+  </select>
+
+  <select id="findPetPolicy" resultType="map">
+    SELECT pet_allowed, allowed_pet_types, max_pet_size, max_pet_count, extra_deposit,
+           has_elevator, has_safety_gate, has_non_slip_floor, has_balcony_safety,
+           has_pet_wash_station, has_soundproofing, note
+      FROM property_pet_policies
+     WHERE property_id = #{propertyId}
+  </select>
+</mapper>

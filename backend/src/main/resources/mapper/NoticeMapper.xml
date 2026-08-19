@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.NoticeMapper">
+
+  <!-- created_at(DATETIME) → 모델의 date(LocalDate)로 매핑 -->
+  <sql id="cols">id, title, content, category, views, DATE(created_at) AS `date`</sql>
+
+  <select id="search" resultType="org.example.petjari.model.Notice">
+    SELECT <include refid="cols"/>
+      FROM notices
+     WHERE deleted_at IS NULL
+    <if test="keyword != null and keyword != ''">
+       AND title LIKE CONCAT('%', #{keyword}, '%')
+    </if>
+     ORDER BY id DESC
+  </select>
+
+  <select id="findById" resultType="org.example.petjari.model.Notice">
+    SELECT <include refid="cols"/>
+      FROM notices
+     WHERE id = #{id}
+       AND deleted_at IS NULL
+  </select>
+
+  <insert id="insert" parameterType="org.example.petjari.model.Notice"
+          useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO notices (title, content, category)
+    VALUES (#{title}, #{content}, #{category})
+  </insert>
+
+  <update id="incrementViews">
+    UPDATE notices
+       SET views = views + 1
+     WHERE id = #{id}
+       AND deleted_at IS NULL
+  </update>
+
+  <update id="update">
+    UPDATE notices
+       SET title = #{title},
+           content = #{content},
+           category = #{category}
+     WHERE id = #{id}
+       AND deleted_at IS NULL
+  </update>
+
+  <update id="softDelete">
+    UPDATE notices
+       SET deleted_at = CURRENT_TIMESTAMP(6)
+     WHERE id = #{id}
+       AND deleted_at IS NULL
+  </update>
+</mapper>

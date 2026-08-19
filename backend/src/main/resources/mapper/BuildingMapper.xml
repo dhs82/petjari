@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.BuildingMapper">
+
+  <select id="findLegalDongCode" resultType="string">
+    SELECT r.legal_dong_code
+      FROM properties p
+      JOIN regions r ON r.id = p.region_id
+     WHERE p.id = #{propertyId}
+       AND p.deleted_at IS NULL
+  </select>
+
+  <insert id="upsertBuilding">
+    INSERT INTO buildings (
+        mgm_bldrgst_pk, sigungu_cd, bjdong_cd, bun, ji, address, road_address,
+        building_name, main_purpose_name, total_area_m2, ground_floor_count,
+        underground_floor_count, elevator_count, use_approval_date,
+        source, synced_at, created_at, updated_at
+    )
+    VALUES (
+        #{mgmBldrgstPk}, #{sigunguCd}, #{bjdongCd}, #{bun}, #{ji}, #{address}, #{roadAddress},
+        #{buildingName}, #{mainPurposeName}, #{totalAreaM2}, #{groundFloorCount},
+        #{undergroundFloorCount}, #{elevatorCount}, STR_TO_DATE(#{useApprovalDay}, '%Y%m%d'),
+        'MOLIT_BLD', CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6)
+    )
+    ON DUPLICATE KEY UPDATE
+        address = VALUES(address),
+        road_address = VALUES(road_address),
+        building_name = VALUES(building_name),
+        main_purpose_name = VALUES(main_purpose_name),
+        total_area_m2 = VALUES(total_area_m2),
+        ground_floor_count = VALUES(ground_floor_count),
+        underground_floor_count = VALUES(underground_floor_count),
+        elevator_count = VALUES(elevator_count),
+        use_approval_date = VALUES(use_approval_date),
+        synced_at = CURRENT_TIMESTAMP(6),
+        updated_at = CURRENT_TIMESTAMP(6)
+  </insert>
+
+  <update id="linkProperty">
+    UPDATE properties
+       SET building_pk = #{mgmBldrgstPk}
+     WHERE id = #{propertyId}
+       AND deleted_at IS NULL
+  </update>
+</mapper>

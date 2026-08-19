@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.StoreUpsertMapper">
+
+  <insert id="upsert" parameterType="map">
+    INSERT INTO commercial_stores
+      (store_no, name, branch, cat_large, cat_mid, cat_small, sido_name, sigungu_code, sigungu_name,
+       admin_dong_code, admin_dong_name, jibun_address, road_address, latitude, longitude, source, synced_at, created_at)
+    VALUES
+      (#{storeNo}, #{name}, #{branch}, #{catLarge}, #{catMid}, #{catSmall}, #{sidoName}, #{sigunguCode}, #{sigunguName},
+       #{adminDongCode}, #{adminDongName}, #{jibunAddress}, #{roadAddress}, #{latitude}, #{longitude}, 'SEMAS',
+       CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6))
+    ON DUPLICATE KEY UPDATE
+       name = VALUES(name),
+       branch = VALUES(branch),
+       cat_large = VALUES(cat_large),
+       cat_mid = VALUES(cat_mid),
+       cat_small = VALUES(cat_small),
+       sido_name = VALUES(sido_name),
+       sigungu_code = VALUES(sigungu_code),
+       sigungu_name = VALUES(sigungu_name),
+       admin_dong_code = VALUES(admin_dong_code),
+       admin_dong_name = VALUES(admin_dong_name),
+       jibun_address = VALUES(jibun_address),
+       road_address = VALUES(road_address),
+       latitude = VALUES(latitude),
+       longitude = VALUES(longitude),
+       synced_at = CURRENT_TIMESTAMP(6)
+  </insert>
+
+  <insert id="deriveConvenienceFacilities">
+    INSERT INTO facilities
+      (facility_type, external_id, name, address, latitude, longitude, attributes, source, content_hash, synced_at, created_at, updated_at)
+    SELECT 'CONVENIENCE', store_no, name,
+           COALESCE(NULLIF(road_address,''), jibun_address),
+           latitude, longitude,
+           JSON_OBJECT('catLarge', cat_large, 'catMid', cat_mid, 'catSmall', cat_small),
+           'SEMAS',
+           SHA2(CONCAT_WS('|', name, COALESCE(NULLIF(road_address,''), jibun_address), latitude, longitude, cat_mid), 256),
+           CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6)
+      FROM commercial_stores
+     WHERE cat_large = '소매'
+       AND (
+            cat_mid IN ('종합소매점', '음식료품소매', '종합 소매', '식료품 소매')
+            OR cat_small IN ('편의점', '슈퍼마켓', '수퍼마켓', '할인점', '식료품점')
+           )
+       AND latitude IS NOT NULL
+       AND longitude IS NOT NULL
+    ON DUPLICATE KEY UPDATE
+       name = VALUES(name),
+       address = VALUES(address),
+       latitude = VALUES(latitude),
+       longitude = VALUES(longitude),
+       attributes = VALUES(attributes),
+       content_hash = VALUES(content_hash),
+       synced_at = CURRENT_TIMESTAMP(6),
+       updated_at = CURRENT_TIMESTAMP(6)
+  </insert>
+</mapper>

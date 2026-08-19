@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+  <title id="title">지도 과부하 설계 발전 흐름</title>
+  <desc id="desc">단순 매물 지도에서 Kakao 지도 전환, 보조 시설 레이어 추가, 시설 데이터 증가, 보기 레이어 토글, 대량 POI 클러스터링, 지역 bbox와 limit 조회, 매물과 실거래 모드 분리까지 발전한 8단계 흐름도</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fbfdff" />
+      <stop offset="1" stop-color="#f3f6fb" />
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-20%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.14" />
+    </filter>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto" markerUnits="strokeWidth">
+      <path d="M2 2 L12 7 L2 12 Z" fill="#334155" />
+    </marker>
+    <style>
+      .title { font: 800 38px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #102033; }
+      .subtitle { font: 500 18px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #5b6778; }
+      .phase { font: 800 15px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; letter-spacing: 0.04em; }
+      .node-title { font: 800 23px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #172033; }
+      .node-sub { font: 600 16px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #4b5870; }
+      .metric { font: 800 16px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #1b4fa0; }
+      .badge { font: 800 15px 'Montserrat', Arial, sans-serif; fill: #ffffff; }
+      .arrow { stroke: #334155; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .phase-blue { fill: #1b4fa0; }
+      .phase-green { fill: #1f9254; }
+      .phase-orange { fill: #d97706; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="760" rx="30" fill="url(#bg)" />
+  <text x="700" y="58" text-anchor="middle" class="title">지도 과부하 설계 발전 흐름</text>
+  <text x="700" y="92" text-anchor="middle" class="subtitle">매물 중심 첫 화면, 레이어 토글, 클러스터링, bbox/limit로 지도 렌더링 부담 완화</text>
+
+  <rect x="80" y="122" width="1240" height="28" rx="14" fill="#dbeafe" />
+  <text x="700" y="142" text-anchor="middle" class="phase" fill="#1b4fa0">1-3. 지도 UX 확장: 매물 핀 중심에서 Kakao 지도와 보조 시설 레이어로 확대</text>
+  <rect x="80" y="312" width="1240" height="28" rx="14" fill="#dcfce7" />
+  <text x="700" y="332" text-anchor="middle" class="phase" fill="#1f9254">4-6. 과부하 제어: 대량 시설 증가 이후 기본 OFF와 MarkerClusterer 적용</text>
+  <rect x="80" y="532" width="1240" height="28" rx="14" fill="#ffedd5" />
+  <text x="700" y="552" text-anchor="middle" class="phase" fill="#d97706">7-8. 조회량과 직접 렌더 제한: bbox/limit와 매물·실거래 모드 분리</text>
+
+  <path class="arrow" d="M410 225 H535" />
+  <path class="arrow" d="M865 225 H990" />
+  <path class="arrow" d="M1155 280 V340" />
+  <path class="arrow" d="M990 395 H865" />
+  <path class="arrow" d="M535 395 H410" />
+  <path class="arrow" d="M245 450 V560" />
+  <path class="arrow" d="M410 615 H535" />
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="170" width="330" height="110" rx="18" fill="#ffffff" stroke="#b8cae8" />
+    <circle cx="110" cy="200" r="18" class="phase-blue" />
+    <text x="110" y="205" text-anchor="middle" class="badge">1</text>
+    <text x="245" y="205" text-anchor="middle" class="node-title">단순 지도</text>
+    <text x="245" y="234" text-anchor="middle" class="node-sub">매물 핀 중심 화면</text>
+    <text x="245" y="260" text-anchor="middle" class="metric">지도 페이지 1개</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="535" y="170" width="330" height="110" rx="18" fill="#ffffff" stroke="#b8cae8" />
+    <circle cx="565" cy="200" r="18" class="phase-blue" />
+    <text x="565" y="205" text-anchor="middle" class="badge">2</text>
+    <text x="700" y="205" text-anchor="middle" class="node-title">Kakao 지도 전환</text>
+    <text x="700" y="234" text-anchor="middle" class="node-sub">실제 지도 이동·확대 UX</text>
+    <text x="700" y="260" text-anchor="middle" class="metric">SDK 기반 렌더링</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="990" y="170" width="330" height="110" rx="18" fill="#ffffff" stroke="#b8cae8" />
+    <circle cx="1020" cy="200" r="18" class="phase-blue" />
+    <text x="1020" y="205" text-anchor="middle" class="badge">3</text>
+    <text x="1155" y="205" text-anchor="middle" class="node-title">보조 시설 레이어</text>
+    <text x="1155" y="234" text-anchor="middle" class="node-sub">병원·약국·지하철 추가</text>
+    <text x="1155" y="260" text-anchor="middle" class="metric">Kakao 장소 36건</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="990" y="340" width="330" height="110" rx="18" fill="#ffffff" stroke="#b7dfc4" />
+    <circle cx="1020" cy="370" r="18" class="phase-green" />
+    <text x="1020" y="375" text-anchor="middle" class="badge">4</text>
+    <text x="1155" y="375" text-anchor="middle" class="node-title">시설 데이터 증가</text>
+    <text x="1155" y="404" text-anchor="middle" class="node-sub">학교·장애인 편의시설</text>
+    <text x="1155" y="430" text-anchor="middle" class="metric">시설별 300건</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="535" y="340" width="330" height="110" rx="18" fill="#ffffff" stroke="#b7dfc4" />
+    <circle cx="565" cy="370" r="18" class="phase-green" />
+    <text x="565" y="375" text-anchor="middle" class="badge">5</text>
+    <text x="700" y="375" text-anchor="middle" class="node-title">보기 레이어 토글</text>
+    <text x="700" y="404" text-anchor="middle" class="node-sub">보조 레이어 기본 OFF</text>
+    <text x="700" y="430" text-anchor="middle" class="metric">6개 레이어 숨김</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="340" width="330" height="110" rx="18" fill="#ffffff" stroke="#b7dfc4" />
+    <circle cx="110" cy="370" r="18" class="phase-green" />
+    <text x="110" y="375" text-anchor="middle" class="badge">6</text>
+    <text x="245" y="375" text-anchor="middle" class="node-title">POI 클러스터링</text>
+    <text x="245" y="404" text-anchor="middle" class="node-sub">대량 시설 핀 묶기</text>
+    <text x="245" y="430" text-anchor="middle" class="metric">6개 레이어 cluster</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="560" width="330" height="110" rx="18" fill="#ffffff" stroke="#f2c38e" />
+    <circle cx="110" cy="590" r="18" class="phase-orange" />
+    <text x="110" y="595" text-anchor="middle" class="badge">7</text>
+    <text x="245" y="595" text-anchor="middle" class="node-title">bbox + limit</text>
+    <text x="245" y="624" text-anchor="middle" class="node-sub">지도 범위 안만 조회</text>
+    <text x="245" y="650" text-anchor="middle" class="metric">화면 밖 데이터 제외</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="535" y="560" width="330" height="110" rx="18" fill="#ffffff" stroke="#f2c38e" />
+    <circle cx="565" cy="590" r="18" class="phase-orange" />
+    <text x="565" y="595" text-anchor="middle" class="badge">8</text>
+    <text x="700" y="595" text-anchor="middle" class="node-title">모드 분리</text>
+    <text x="700" y="624" text-anchor="middle" class="node-sub">매물/실거래 직접 렌더 제한</text>
+    <text x="700" y="650" text-anchor="middle" class="metric">300건 또는 200건</text>
+  </g>
+
+  <text x="700" y="715" text-anchor="middle" class="subtitle">요약: 모든 데이터를 없애지 않고, 첫 화면과 보조 레이어의 렌더링 전략을 분리해 74.1% 직접 렌더 부담을 줄임</text>
+</svg>

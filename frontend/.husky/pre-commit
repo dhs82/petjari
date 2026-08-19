@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# pre-commit hook — 스테이지된 파일에 lint-staged 실행
+# lint/format 위반 시 커밋 거부
+cd frontend && npx lint-staged

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.PricePredictionMapper">
+
+  <sql id="rentModeClause">
+    <choose>
+      <when test="rentMode == 'JEONSE'">
+        AND (monthly_rent IS NULL OR monthly_rent = 0)
+      </when>
+      <when test="rentMode == 'WOLSE'">
+        AND monthly_rent &gt; 0
+      </when>
+    </choose>
+  </sql>
+
+  <sql id="comparisonWhere">
+    WHERE deal_type = #{dbType}
+      AND sigungu_cd = #{sigunguCd}
+      AND deal_amount IS NOT NULL
+      AND exclusive_area_m2 &gt; 0
+      AND exclusive_area_m2 BETWEEN #{minArea} AND #{maxArea}
+      AND deal_date &gt;= #{since}
+    <include refid="rentModeClause"/>
+    <if test="umdName != null and umdName != ''">
+      AND umd_name = #{umdName}
+    </if>
+  </sql>
+
+  <select id="comparables" resultType="map">
+    SELECT apt_name, umd_name, exclusive_area_m2, floor, build_year,
+           deal_amount, monthly_rent, deal_date
+      FROM transaction_deals
+    <include refid="comparisonWhere"/>
+     ORDER BY deal_date DESC
+     LIMIT #{limit}
+  </select>
+
+  <select id="monthlyPricePerM2" resultType="map">
+    SELECT DATE_FORMAT(deal_date, '%Y-%m') AS ym,
+           ROUND(AVG(deal_amount / exclusive_area_m2)) AS avg_per_m2,
+           COUNT(*) AS cnt
+      FROM transaction_deals
+    <include refid="comparisonWhere"/>
+     GROUP BY ym
+     ORDER BY ym
+  </select>
+</mapper>

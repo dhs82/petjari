@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.AccountDeletionMapper">
+
+  <delete id="deletePetProfileByMemberId">
+    DELETE FROM user_pet_profiles
+     WHERE user_id = #{memberId}
+  </delete>
+
+  <delete id="deletePetFitWeightsByMemberId">
+    DELETE FROM user_pet_fit_weights
+     WHERE user_id = #{memberId}
+  </delete>
+
+  <delete id="deleteFavoritesByMemberId">
+    DELETE FROM property_favorites
+     WHERE user_id = #{memberId}
+  </delete>
+
+  <delete id="deleteViewHistoriesByMemberId">
+    DELETE FROM property_view_histories
+     WHERE user_id = #{memberId}
+  </delete>
+
+  <delete id="deleteNotificationsByMemberId">
+    DELETE FROM notifications
+     WHERE user_id = #{memberId}
+  </delete>
+</mapper>

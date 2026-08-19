@@ -1,0 +1,24 @@
+fastapi>=0.115,<0.116
+uvicorn[standard]>=0.30,<0.31
+python-dotenv>=1.0,<2
+python-multipart>=0.0.9
+requests>=2.32,<3
+pymysql>=1.1,<2
+ipywidgets>=8.1,<9
+jupyterlab_widgets>=3.0,<4
+widgetsnbextension>=4.0,<5
+hf_xet>=1.1,<2
+ultralytics>=8.3,<8.5
+pillow>=10.0
+# 사진 비율 왜곡 탐지(distortion_detector): A 분기 CNN + B 분기 리샘플링 포렌식
+torchvision>=0.16
+numpy>=1.24
+scipy>=1.10
+langgraph>=0.2,<0.4
+transformers>=4.44,<5
+sentence-transformers>=3.3,<6
+peft>=0.13,<0.18
+lightgbm>=4.5,<5
+catboost>=1.2,<2
+joblib>=1.4,<2
+scikit-learn>=1.5,<2

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+  <title id="title">홈페이지 속도 설계 발전 흐름</title>
+  <desc id="desc">여러 기능이 섞인 첫 화면에서 홈 전용 히어로, 정적 슬라이드, footer 제거, font preconnect, 전역 인증 확인, 32개 page 정적 import 문제 발견, route lazy loading 개선 방향까지 발전한 8단계 흐름도</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fbfdff" />
+      <stop offset="1" stop-color="#f3f6fb" />
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-20%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.14" />
+    </filter>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto" markerUnits="strokeWidth">
+      <path d="M2 2 L12 7 L2 12 Z" fill="#334155" />
+    </marker>
+    <style>
+      .title { font: 800 38px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #102033; }
+      .subtitle { font: 500 18px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #5b6778; }
+      .phase { font: 800 15px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; letter-spacing: 0.04em; }
+      .node-title { font: 800 23px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #172033; }
+      .node-sub { font: 600 16px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #4b5870; }
+      .metric { font: 800 16px 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; fill: #1b4fa0; }
+      .badge { font: 800 15px 'Montserrat', Arial, sans-serif; fill: #ffffff; }
+      .arrow { stroke: #334155; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .phase-blue { fill: #1b4fa0; }
+      .phase-green { fill: #1f9254; }
+      .phase-orange { fill: #d97706; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="760" rx="30" fill="url(#bg)" />
+  <text x="700" y="58" text-anchor="middle" class="title">홈페이지 속도 설계 발전 흐름</text>
+  <text x="700" y="92" text-anchor="middle" class="subtitle">API 없는 정적 히어로로 첫 화면을 가볍게 만들고, 다음 병목은 route lazy loading으로 분리</text>
+
+  <rect x="80" y="122" width="1240" height="28" rx="14" fill="#dbeafe" />
+  <text x="700" y="142" text-anchor="middle" class="phase" fill="#1b4fa0">1-3. 첫 화면 정리: 기능 혼합 화면에서 홈 전용 정적 히어로로 분리</text>
+  <rect x="80" y="312" width="1240" height="28" rx="14" fill="#dcfce7" />
+  <text x="700" y="332" text-anchor="middle" class="phase" fill="#1f9254">4-6. 전역 비용 관리: footer 제거, font preconnect, mount 전 인증 확인</text>
+  <rect x="80" y="532" width="1240" height="28" rx="14" fill="#ffedd5" />
+  <text x="700" y="552" text-anchor="middle" class="phase" fill="#d97706">7-8. 남은 병목 발견: 32개 page 정적 import를 route lazy loading으로 분리</text>
+
+  <path class="arrow" d="M410 225 H535" />
+  <path class="arrow" d="M865 225 H990" />
+  <path class="arrow" d="M1155 280 V340" />
+  <path class="arrow" d="M990 395 H865" />
+  <path class="arrow" d="M535 395 H410" />
+  <path class="arrow" d="M245 450 V560" />
+  <path class="arrow" d="M410 615 H535" />
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="170" width="330" height="110" rx="18" fill="#ffffff" stroke="#b8cae8" />
+    <circle cx="110" cy="200" r="18" class="phase-blue" />
+    <text x="110" y="205" text-anchor="middle" class="badge">1</text>
+    <text x="245" y="205" text-anchor="middle" class="node-title">기능 혼합 첫 화면</text>
+    <text x="245" y="234" text-anchor="middle" class="node-sub">여러 기능 설명이 섞임</text>
+    <text x="245" y="260" text-anchor="middle" class="metric">진입 목적 흐림</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="535" y="170" width="330" height="110" rx="18" fill="#ffffff" stroke="#b8cae8" />
+    <circle cx="565" cy="200" r="18" class="phase-blue" />
+    <text x="565" y="205" text-anchor="middle" class="badge">2</text>
+    <text x="700" y="205" text-anchor="middle" class="node-title">HomePage 분리</text>
+    <text x="700" y="234" text-anchor="middle" class="node-sub">홈 전용 히어로 화면</text>
+    <text x="700" y="260" text-anchor="middle" class="metric">라우트 /</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="990" y="170" width="330" height="110" rx="18" fill="#ffffff" stroke="#b8cae8" />
+    <circle cx="1020" cy="200" r="18" class="phase-blue" />
+    <text x="1020" y="205" text-anchor="middle" class="badge">3</text>
+    <text x="1155" y="205" text-anchor="middle" class="node-title">정적 슬라이드</text>
+    <text x="1155" y="234" text-anchor="middle" class="node-sub">홈 직접 API 제거</text>
+    <text x="1155" y="260" text-anchor="middle" class="metric">직접 API 0개</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="990" y="340" width="330" height="110" rx="18" fill="#ffffff" stroke="#b7dfc4" />
+    <circle cx="1020" cy="370" r="18" class="phase-green" />
+    <text x="1020" y="375" text-anchor="middle" class="badge">4</text>
+    <text x="1155" y="375" text-anchor="middle" class="node-title">홈 footer 제거</text>
+    <text x="1155" y="404" text-anchor="middle" class="node-sub">풀스크린 첫 화면 유지</text>
+    <text x="1155" y="430" text-anchor="middle" class="metric">showFooter=false</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="535" y="340" width="330" height="110" rx="18" fill="#ffffff" stroke="#b7dfc4" />
+    <circle cx="565" cy="370" r="18" class="phase-green" />
+    <text x="565" y="375" text-anchor="middle" class="badge">5</text>
+    <text x="700" y="375" text-anchor="middle" class="node-title">font preconnect</text>
+    <text x="700" y="404" text-anchor="middle" class="node-sub">폰트 연결 비용 완화</text>
+    <text x="700" y="430" text-anchor="middle" class="metric">preconnect 2개</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="340" width="330" height="110" rx="18" fill="#ffffff" stroke="#b7dfc4" />
+    <circle cx="110" cy="370" r="18" class="phase-green" />
+    <text x="110" y="375" text-anchor="middle" class="badge">6</text>
+    <text x="245" y="375" text-anchor="middle" class="node-title">전역 인증 확인</text>
+    <text x="245" y="404" text-anchor="middle" class="node-sub">세션 일관성 확보</text>
+    <text x="245" y="430" text-anchor="middle" class="metric">/auth/me p50 7.07ms</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="560" width="330" height="110" rx="18" fill="#ffffff" stroke="#f2c38e" />
+    <circle cx="110" cy="590" r="18" class="phase-orange" />
+    <text x="110" y="595" text-anchor="middle" class="badge">7</text>
+    <text x="245" y="595" text-anchor="middle" class="node-title">정적 import 병목</text>
+    <text x="245" y="624" text-anchor="middle" class="node-sub">32개 page가 첫 JS에 포함</text>
+    <text x="245" y="650" text-anchor="middle" class="metric">JS gzip 148.87KB</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="535" y="560" width="330" height="110" rx="18" fill="#ffffff" stroke="#f2c38e" />
+    <circle cx="565" cy="590" r="18" class="phase-orange" />
+    <text x="565" y="595" text-anchor="middle" class="badge">8</text>
+    <text x="700" y="595" text-anchor="middle" class="node-title">route lazy loading</text>
+    <text x="700" y="624" text-anchor="middle" class="node-sub">홈에서 다른 page 코드 분리</text>
+    <text x="700" y="650" text-anchor="middle" class="metric">JS gzip -59.7%</text>
+  </g>
+
+  <text x="700" y="715" text-anchor="middle" class="subtitle">요약: HomePage 자체는 가볍지만, 현재 병목은 라우터 정적 import라 route 단위 코드 분할이 다음 개선점</text>
+</svg>

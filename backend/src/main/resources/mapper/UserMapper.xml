@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.UserMapper">
+
+  <sql id="baseUserSelect">
+    SELECT id, email, password_hash, name, phone, role, status
+      FROM users
+     WHERE deleted_at IS NULL
+  </sql>
+
+  <select id="countByEmail" resultType="int">
+    SELECT COUNT(*)
+      FROM users
+     WHERE email = #{email}
+        OR identity_email_hash = #{identityEmailHash}
+  </select>
+
+  <insert id="save" parameterType="map">
+    INSERT INTO users (
+        email, identity_email_hash, password_hash, name, phone, role, status, password_changed_at
+    )
+    VALUES (
+        #{email}, #{identityEmailHash}, #{passwordHash}, #{name}, #{phone}, #{role}, #{status},
+        CURRENT_TIMESTAMP(6)
+    )
+  </insert>
+
+  <select id="findByEmail" resultType="map">
+    <include refid="baseUserSelect"/>
+       AND email = #{email}
+     LIMIT 1
+  </select>
+
+  <select id="findBySocialAccount" resultType="map">
+    SELECT u.id, u.email, u.password_hash, u.name, u.phone, u.role, u.status
+      FROM social_accounts sa
+      JOIN users u ON u.id = sa.user_id
+     WHERE sa.provider = #{provider}
+       AND sa.provider_user_id = #{providerUserId}
+       AND u.deleted_at IS NULL
+     LIMIT 1
+  </select>
+
+  <select id="countSocialAccount" resultType="int">
+    SELECT COUNT(*)
+      FROM social_accounts
+     WHERE provider = #{provider}
+       AND provider_user_id = #{providerUserId}
+  </select>
+
+  <select id="findAdminUsers" resultType="map">
+    SELECT u.id, u.email, u.name, u.phone, u.role, u.status, u.created_at, u.last_login_at,
+           (SELECT COUNT(*)
+              FROM properties p
+             WHERE p.agent_user_id = u.id
+               AND p.status = 'ACTIVE'
+               AND p.deleted_at IS NULL) AS active_property_count,
+           (SELECT COUNT(*)
+              FROM properties p
+             WHERE p.agent_user_id = u.id
+               AND p.status = 'PENDING'
+               AND p.deleted_at IS NULL) AS pending_property_count,
+           (SELECT COUNT(*)
+              FROM properties p
+             WHERE p.agent_user_id = u.id
+               AND p.status = 'REJECTED'
+               AND p.deleted_at IS NULL) AS rejected_property_count
+      FROM users u
+     WHERE u.deleted_at IS NULL
+       <if test="role != null and role != ''">
+         AND u.role = #{role}
+       </if>
+     ORDER BY created_at DESC, id DESC
+  </select>
+
+  <update id="update" parameterType="map">
+    UPDATE users
+       SET password_hash = #{passwordHash},
+           name = #{name},
+           phone = #{phone},
+           role = #{role},
+           status = #{status},
+           password_changed_at =
+               CASE
+                 WHEN #{passwordChanged} THEN CURRENT_TIMESTAMP(6)
+                 ELSE password_changed_at
+               END
+     WHERE email = #{email}
+       AND deleted_at IS NULL
+  </update>
+
+  <update id="updateRoleByMemberId">
+    UPDATE users
+       SET role = #{role}
+     WHERE id = #{memberId}
+       AND deleted_at IS NULL
+  </update>
+
+  <select id="findNonDeletedEmailByMemberIdForUpdate" resultType="string">
+    SELECT email
+      FROM users
+     WHERE id = #{memberId}
+       AND deleted_at IS NULL
+     FOR UPDATE
+  </select>
+
+  <select id="findActiveEmailByMemberIdForUpdate" resultType="string">
+    SELECT email
+      FROM users
+     WHERE id = #{memberId}
+       AND status = 'ACTIVE'
+       AND deleted_at IS NULL
+     FOR UPDATE
+  </select>
+
+  <update id="anonymizeAndSoftDeleteByMemberId">
+    UPDATE users
+       SET email = CONCAT('withdrawn-user-', id),
+           password_hash = CONCAT('LOGIN-DISABLED-', id),
+           name = '탈퇴 회원',
+           phone = NULL,
+           status = 'WITHDRAWN',
+           withdrawn_at = CURRENT_TIMESTAMP(6),
+           deleted_at = CURRENT_TIMESTAMP(6)
+     WHERE id = #{memberId}
+       AND deleted_at IS NULL
+  </update>
+
+  <update id="clearSocialAccountEmailByMemberId">
+    UPDATE social_accounts
+       SET email = NULL,
+           updated_at = CURRENT_TIMESTAMP(6)
+     WHERE user_id = #{memberId}
+  </update>
+
+  <update id="anonymizeAgentProfileByMemberId">
+    UPDATE agent_profiles
+       SET office_name = '탈퇴 중개사',
+           business_registration_no = NULL,
+           realtor_license_no = NULL,
+           office_phone = NULL,
+           office_address = NULL,
+           verified = FALSE,
+           verified_at = NULL
+     WHERE user_id = #{memberId}
+  </update>
+
+  <update id="touchLastLogin">
+    UPDATE users
+       SET last_login_at = CURRENT_TIMESTAMP(6)
+     WHERE email = #{email}
+       AND deleted_at IS NULL
+  </update>
+
+  <insert id="saveSocialAccount" parameterType="map">
+    INSERT INTO social_accounts (user_id, provider, provider_user_id, email)
+    VALUES (#{memberId}, #{provider}, #{providerUserId}, #{email})
+    ON DUPLICATE KEY UPDATE
+      user_id = VALUES(user_id),
+      email = VALUES(email),
+      updated_at = CURRENT_TIMESTAMP(6)
+  </insert>
+</mapper>

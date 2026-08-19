@@ -1,0 +1,48 @@
+# EditorConfig — 모든 IDE/에디터/AI가 자동 적용
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 120
+
+# Java / Kotlin — 4 spaces 관행
+[*.{java,kt,kts}]
+indent_size = 4
+
+# Python — 4 spaces
+[*.py]
+indent_size = 4
+
+# Markdown — 줄 끝 공백 2개는 줄바꿈 표기로 허용
+[*.{md,markdown}]
+trim_trailing_whitespace = false
+
+# Makefile — tab 필수
+[Makefile]
+indent_style = tab
+
+# Windows 배치 — CRLF 강제
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# Go — tab 관행
+[*.go]
+indent_style = tab
+
+# YAML/JSON/Vue/JS/TS/HTML/CSS — 2 spaces (기본과 같음, 명시)
+[*.{yml,yaml,json,vue,js,ts,jsx,tsx,html,htm,css,scss,sass,less}]
+indent_size = 2
+
+# XML — 2 spaces, pom.xml 포함
+[*.xml]
+indent_size = 2
+
+# SQL
+[*.sql]
+indent_size = 2

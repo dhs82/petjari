@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# commit-msg hook — Conventional Commits 강제
+# 메시지 형식 위반 시 커밋 거부
+message_file="$1"
+case "$message_file" in
+  /* | [A-Za-z]:/*) ;;
+  *) message_file="$(pwd)/$message_file" ;;
+esac
+
+cd frontend || exit 1
+exec npx --no-install commitlint --edit "$message_file"

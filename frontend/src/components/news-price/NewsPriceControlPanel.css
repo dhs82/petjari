@@ -1,0 +1,278 @@
+.npp-panel {
+  display: grid;
+  gap: 18px;
+  align-self: start;
+}
+
+.condition-card {
+  display: grid;
+  gap: 14px;
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  background: #fff;
+  padding: 16px;
+}
+
+.panel-head h2 {
+  margin: 4px 0 0;
+  color: #172033;
+  font-size: 1.35rem;
+}
+
+.panel-head p:last-child {
+  margin: 8px 0 0;
+  color: #55606f;
+  line-height: 1.5;
+}
+
+.panel-kicker {
+  margin: 0;
+  color: #55606f;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.source-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.source-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid #cfd6e2;
+  border-radius: 6px;
+  background: #f8fafc;
+  padding: 0 12px;
+  color: #344054;
+  font-weight: 800;
+  text-align: left;
+}
+
+.source-tab span {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #172033;
+  font-size: 0.82rem;
+}
+
+.source-tab.is-active {
+  border-color: #276a50;
+  background: #eef5ff;
+  color: #172033;
+}
+
+.source-tab.is-active span {
+  background: #276a50;
+  color: #fff;
+}
+
+.source-panel {
+  min-width: 0;
+}
+
+.quick-list,
+.input-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.metric-box,
+.input-grid {
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.quick-button {
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  background: #fff;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.quick-button span,
+label,
+legend {
+  color: #172033;
+  font-weight: 700;
+}
+
+.quick-button small {
+  display: block;
+  margin-top: 3px;
+  color: #667085;
+  font-weight: 500;
+}
+
+.input-grid {
+  padding: 16px;
+}
+
+.field-row {
+  display: grid;
+  gap: 10px;
+}
+
+.field-row--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.field-row--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  border: 1px solid #cfd6e2;
+  border-radius: 6px;
+  padding: 10px 11px;
+  color: #172033;
+  font: inherit;
+}
+
+.form-textarea {
+  resize: vertical;
+}
+
+.metric-box {
+  padding: 12px;
+}
+
+.metric-box legend {
+  padding: 0 4px;
+  font-size: 0.92rem;
+}
+
+.metric-box__legend {
+  width: 100%;
+}
+
+.metric-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 2px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #172033;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.metric-toggle__chevron {
+  flex: none;
+  color: #667085;
+  transition: transform 0.15s ease;
+}
+
+.metric-toggle__chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.metric-box.is-collapsed {
+  padding-bottom: 8px;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.analysis-progress {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #cfd9ea;
+  border-radius: 8px;
+  background: #f7faff;
+  padding: 12px;
+}
+
+.progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #344054;
+  font-size: 0.9rem;
+}
+
+.progress-meta span {
+  min-width: 0;
+}
+
+.progress-meta strong {
+  color: #276a50;
+}
+
+.progress-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dce5f3;
+}
+
+.progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #276a50;
+  transition: width 180ms ease;
+}
+
+.analysis-progress.is-complete .progress-track i {
+  background: #1b7f4d;
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 42px;
+  border-radius: 6px;
+  padding: 0 14px;
+  font-weight: 800;
+}
+
+.primary-button {
+  border: 0;
+  background: #276a50;
+  color: #fff;
+}
+
+.secondary-button {
+  border: 1px solid #b8c4d8;
+  background: #f8fafc;
+  color: #172033;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+@media (max-width: 720px) {
+  .source-tabs,
+  .field-row--two,
+  .field-row--three {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,233 @@
+.result-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.alert-box,
+.empty-state,
+.summary-card,
+.metric,
+.probability-card,
+.signal-table-wrap,
+.model-box,
+.warning-list {
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.alert-box {
+  padding: 12px 14px;
+  color: #9f1d1d;
+  background: #fff5f5;
+}
+
+.empty-state,
+.summary-card {
+  padding: 20px;
+}
+
+.state-kicker {
+  margin: 0 0 6px;
+  color: #596579;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.empty-state h2,
+.summary-card h2,
+.probability-card h3,
+.table-head h3,
+.model-box h3 {
+  margin: 0;
+  color: #172033;
+}
+
+.empty-state p,
+.summary-card p {
+  margin: 8px 0 0;
+  color: #55606f;
+}
+
+.summary-card {
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  border-left-width: 5px;
+}
+
+.summary-card.is-up {
+  border-left-color: #1b7f4d;
+}
+
+.summary-card.is-down {
+  border-left-color: #c2410c;
+}
+
+.summary-card.is-neutral {
+  border-left-color: #55708c;
+}
+
+.score-block {
+  min-width: 118px;
+  text-align: right;
+}
+
+.score-block strong {
+  display: block;
+  color: #172033;
+  font-size: 2rem;
+}
+
+.score-block span,
+.metric span {
+  color: #667085;
+  font-size: 0.82rem;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.metric,
+.probability-card,
+.signal-table-wrap,
+.model-box,
+.warning-list {
+  padding: 14px;
+}
+
+.metric {
+  display: grid;
+  gap: 6px;
+}
+
+.metric strong {
+  color: #172033;
+}
+
+.positive {
+  color: #1b7f4d;
+}
+
+.negative {
+  color: #c2410c;
+}
+
+.probability-card {
+  display: grid;
+  gap: 12px;
+}
+
+.probability-row {
+  display: grid;
+  grid-template-columns: 46px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  color: #172033;
+}
+
+.probability-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9edf4;
+}
+
+.probability-track i {
+  display: block;
+  height: 100%;
+}
+
+.probability-track .up {
+  background: #1b7f4d;
+}
+
+.probability-track .neutral {
+  background: #55708c;
+}
+
+.probability-track .down {
+  background: #c2410c;
+}
+
+.table-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.signal-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.signal-table th,
+.signal-table td {
+  border-top: 1px solid #edf0f5;
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.signal-table a,
+.signal-table span {
+  color: #172033;
+  font-weight: 700;
+}
+
+.signal-table small,
+.signal-table em {
+  display: block;
+  margin-top: 4px;
+  color: #667085;
+  font-style: normal;
+}
+
+.model-box dl {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.model-box div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 10px;
+}
+
+.model-box dt {
+  color: #667085;
+  font-weight: 700;
+}
+
+.model-box dd {
+  margin: 0;
+  color: #172033;
+  overflow-wrap: anywhere;
+}
+
+.warning-list {
+  margin: 0;
+  padding-left: 32px;
+  color: #8a4b00;
+  background: #fffaf0;
+}
+
+@media (max-width: 720px) {
+  .summary-card,
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card {
+    display: grid;
+  }
+
+  .score-block {
+    text-align: left;
+  }
+}

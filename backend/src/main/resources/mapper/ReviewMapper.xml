@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.ReviewMapper">
+
+  <sql id="baseSelect">
+    SELECT rv.id, rv.property_id, u.name AS author_name, rv.rating,
+           rv.pet_living_rating, rv.content, rv.created_at
+      FROM reviews rv
+      JOIN users u ON u.id = rv.user_id
+      JOIN properties p ON p.id = rv.property_id
+     WHERE rv.deleted_at IS NULL
+       AND p.deleted_at IS NULL
+       AND p.status = 'ACTIVE'
+  </sql>
+
+  <select id="findByPropertyId" resultType="map">
+    <include refid="baseSelect"/>
+       AND rv.property_id = #{propertyId}
+     ORDER BY rv.created_at DESC
+  </select>
+
+  <select id="findCommunityReviews" resultType="map">
+    SELECT rv.id, rv.property_id, p.title AS property_title, p.address AS property_address,
+           u.name AS author_name, rv.rating, rv.pet_living_rating, rv.content, rv.created_at
+      FROM reviews rv
+      JOIN users u ON u.id = rv.user_id
+      JOIN properties p ON p.id = rv.property_id
+     WHERE rv.deleted_at IS NULL
+       AND p.deleted_at IS NULL
+       AND p.status = 'ACTIVE'
+     ORDER BY rv.created_at DESC, rv.id DESC
+  </select>
+
+  <select id="findById" resultType="map">
+    <include refid="baseSelect"/>
+       AND rv.id = #{id}
+  </select>
+
+  <select id="countCompletedBuyerRoom" resultType="int">
+    SELECT COUNT(*)
+      FROM chat_rooms cr
+      JOIN properties p ON p.id = cr.property_id
+     WHERE cr.property_id = #{propertyId}
+       AND cr.buyer_user_id = #{userId}
+       AND cr.completed_at IS NOT NULL
+       AND p.deleted_at IS NULL
+       AND p.status = 'ACTIVE'
+  </select>
+
+  <select id="countByPropertyAndUser" resultType="int">
+    SELECT COUNT(*)
+      FROM reviews
+     WHERE property_id = #{propertyId}
+       AND user_id = #{userId}
+  </select>
+
+  <insert id="create" parameterType="map" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO reviews (property_id, user_id, rating, pet_living_rating, content)
+    VALUES (#{propertyId}, #{userId}, #{rating}, #{petLivingRating}, #{content})
+  </insert>
+</mapper>

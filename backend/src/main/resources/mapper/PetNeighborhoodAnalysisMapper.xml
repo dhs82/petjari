@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.PetNeighborhoodAnalysisMapper">
+
+  <select id="findDistrictMetrics" resultType="map">
+    SELECT d.dong_name,
+           SUM(CASE WHEN f.facility_type = 'VETERINARY' THEN 1 ELSE 0 END) AS veterinary_count,
+           SUM(CASE WHEN f.facility_type = 'WALKING_PARK' THEN 1 ELSE 0 END) AS walking_park_count,
+           SUM(CASE WHEN f.facility_type = 'PET_SERVICE' THEN 1 ELSE 0 END) AS pet_service_count,
+           SUM(CASE WHEN f.facility_type = 'CONVENIENCE' THEN 1 ELSE 0 END) AS daily_convenience_count,
+           SUM(CASE WHEN f.facility_type = 'SUBWAY' THEN 1 ELSE 0 END) AS transit_count
+      FROM (
+            SELECT DISTINCT eupmyeondong AS dong_name
+              FROM regions
+             WHERE sido = #{sido}
+               AND sigungu = #{sigungu}
+               AND eupmyeondong IS NOT NULL
+               AND eupmyeondong != ''
+            UNION
+            SELECT DISTINCT admin_dong_name AS dong_name
+              FROM commercial_stores
+             WHERE sido_name = #{sido}
+               AND sigungu_name = #{sigungu}
+               AND admin_dong_name IS NOT NULL
+               AND admin_dong_name != ''
+           ) d
+      LEFT JOIN facilities f
+        ON f.address LIKE CONCAT('%', #{sigungu}, '%')
+       AND f.address LIKE CONCAT('%', d.dong_name, '%')
+       AND f.facility_type IN ('VETERINARY','WALKING_PARK','PET_SERVICE','CONVENIENCE','SUBWAY')
+     GROUP BY d.dong_name
+  </select>
+</mapper>

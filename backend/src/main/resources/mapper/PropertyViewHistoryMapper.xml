@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.PropertyViewHistoryMapper">
+
+  <update id="updateViewedAt">
+    UPDATE property_view_histories
+       SET viewed_at = CURRENT_TIMESTAMP(6)
+     WHERE user_id = #{userId}
+       AND property_id = #{propertyId}
+  </update>
+
+  <insert id="insert">
+    INSERT INTO property_view_histories (user_id, property_id)
+    VALUES (#{userId}, #{propertyId})
+  </insert>
+
+  <select id="findLatestIds" resultType="long">
+    SELECT id
+      FROM property_view_histories
+     WHERE user_id = #{userId}
+     ORDER BY viewed_at DESC, id DESC
+     LIMIT #{keepLimit}
+  </select>
+
+  <delete id="deleteExcept">
+    DELETE FROM property_view_histories
+     WHERE user_id = #{userId}
+       AND id NOT IN
+       <foreach collection="keepIds" item="id" open="(" separator="," close=")">
+         #{id}
+       </foreach>
+  </delete>
+</mapper>

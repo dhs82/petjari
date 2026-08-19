@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.FavoriteMapper">
+
+  <select id="findPropertyIdsByUserId" resultType="long">
+    SELECT pf.property_id
+      FROM property_favorites pf
+      JOIN properties p ON p.id = pf.property_id
+     WHERE pf.user_id = #{userId}
+       AND p.status = 'ACTIVE'
+       AND p.deleted_at IS NULL
+     ORDER BY pf.created_at DESC
+  </select>
+
+  <select id="findPropertiesByUserId" resultType="map">
+    SELECT p.id, p.title, p.description, p.property_type, p.trade_type, p.status, p.is_sold,
+           p.address, p.address_detail, p.latitude, p.longitude,
+           p.deposit_amount, p.monthly_rent, p.sale_amount, p.maintenance_fee,
+           p.area_m2, p.floor, p.total_floors, p.room_count, p.bathroom_count,
+           p.created_at, s.total_score AS pet_fit_score,
+           pp.pet_allowed, pp.allowed_pet_types, pp.max_pet_size, pp.max_pet_count,
+           pp.extra_deposit, pp.has_elevator, pp.has_safety_gate, pp.has_non_slip_floor,
+           pp.has_balcony_safety, pp.has_pet_wash_station, pp.has_soundproofing, pp.note,
+           r.sido, r.sigungu, r.eupmyeondong,
+           (SELECT pi.image_url
+              FROM property_images pi
+             WHERE pi.property_id = p.id
+             ORDER BY pi.sort_order ASC, pi.id ASC
+             LIMIT 1) AS thumbnail_url,
+           (SELECT COUNT(*)
+              FROM reviews rv
+             WHERE rv.property_id = p.id
+               AND rv.deleted_at IS NULL) AS review_count
+      FROM property_favorites pf
+      JOIN properties p ON p.id = pf.property_id
+      JOIN regions r ON r.id = p.region_id
+      LEFT JOIN property_pet_fit_scores s ON s.property_id = p.id
+      LEFT JOIN property_pet_policies pp ON pp.property_id = p.id
+     WHERE pf.user_id = #{userId}
+       AND p.status = 'ACTIVE'
+       AND p.deleted_at IS NULL
+     ORDER BY pf.created_at DESC
+  </select>
+
+  <select id="countFavorite" resultType="int">
+    SELECT COUNT(*)
+      FROM property_favorites
+     WHERE user_id = #{userId}
+       AND property_id = #{propertyId}
+  </select>
+
+  <select id="countAvailableProperty" resultType="int">
+    SELECT COUNT(*)
+      FROM properties
+     WHERE id = #{propertyId}
+       AND status = 'ACTIVE'
+       AND is_sold = FALSE
+       AND deleted_at IS NULL
+  </select>
+
+  <insert id="add">
+    INSERT INTO property_favorites (user_id, property_id)
+    VALUES (#{userId}, #{propertyId})
+  </insert>
+
+  <delete id="delete">
+    DELETE FROM property_favorites
+     WHERE user_id = #{userId}
+       AND property_id = #{propertyId}
+  </delete>
+</mapper>

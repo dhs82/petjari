@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.ReportMapper">
+
+  <select id="countByReporterAndProperty" resultType="long">
+    SELECT COUNT(*)
+      FROM reports
+     WHERE reporter_user_id = #{reporterUserId}
+       AND property_id = #{propertyId}
+       AND review_id IS NULL
+       AND status IN ('RECEIVED', 'REVIEWING')
+  </select>
+
+  <sql id="adminReportSelect">
+    SELECT r.id, r.report_type, r.status, r.reason,
+           COALESCE(r.property_id, rv.property_id) AS property_id,
+           COALESCE(p.title, rp.title) AS property_title,
+           r.review_id,
+           SUBSTRING(rv.content, 1, 100) AS review_excerpt,
+           reporter.name AS reporter_name,
+           reporter.email AS reporter_email,
+           handler.name AS handled_by_name,
+           r.result_message,
+           r.created_at,
+           r.handled_at
+      FROM reports r
+      JOIN users reporter ON reporter.id = r.reporter_user_id
+      LEFT JOIN properties p ON p.id = r.property_id
+      LEFT JOIN reviews rv ON rv.id = r.review_id
+      LEFT JOIN properties rp ON rp.id = rv.property_id
+      LEFT JOIN users handler ON handler.id = r.handled_by
+     WHERE 1 = 1
+  </sql>
+
+  <select id="findAdminReports" resultType="map">
+    <include refid="adminReportSelect"/>
+    <if test="status != null and status != ''">
+       AND r.status = #{status}
+    </if>
+     ORDER BY r.created_at DESC, r.id DESC
+  </select>
+
+  <select id="findCommunityReports" resultType="map">
+    SELECT r.id, r.report_type, r.status, r.reason,
+           COALESCE(r.property_id, rv.property_id) AS property_id,
+           COALESCE(p.title, rp.title) AS property_title,
+           r.review_id,
+           SUBSTRING(rv.content, 1, 100) AS review_excerpt,
+           reporter.name AS reporter_name,
+           r.result_message,
+           r.created_at,
+           r.handled_at
+      FROM reports r
+      JOIN users reporter ON reporter.id = r.reporter_user_id
+      LEFT JOIN properties p ON p.id = r.property_id
+      LEFT JOIN reviews rv ON rv.id = r.review_id
+      LEFT JOIN properties rp ON rp.id = rv.property_id
+     WHERE (
+             r.property_id IS NOT NULL
+         AND p.deleted_at IS NULL
+         AND p.status = 'ACTIVE'
+           )
+        OR (
+             r.review_id IS NOT NULL
+         AND rv.deleted_at IS NULL
+         AND rp.deleted_at IS NULL
+         AND rp.status = 'ACTIVE'
+           )
+     ORDER BY r.created_at DESC, r.id DESC
+  </select>
+
+  <insert id="addPropertyReport">
+    INSERT INTO reports (reporter_user_id, property_id, report_type, reason)
+    VALUES (#{reporterUserId}, #{propertyId}, #{reportType}, #{reason})
+  </insert>
+
+  <update id="updateAdminStatus">
+    UPDATE reports
+       SET status = #{status},
+           handled_by = #{adminUserId},
+           handled_at = CURRENT_TIMESTAMP(6),
+           result_message = #{resultMessage}
+     WHERE id = #{reportId}
+  </update>
+</mapper>

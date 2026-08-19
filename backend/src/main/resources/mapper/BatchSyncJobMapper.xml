@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.BatchSyncJobMapper">
+
+  <insert id="start" parameterType="map" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO sync_jobs (job_name, source, job_params, status, started_at)
+    VALUES (#{jobName}, #{source}, #{jobParams}, 'RUNNING', CURRENT_TIMESTAMP(6))
+  </insert>
+
+  <update id="finish" parameterType="map">
+    UPDATE sync_jobs
+       SET status = #{status},
+           finished_at = CURRENT_TIMESTAMP(6),
+           fetched_count = #{fetchedCount},
+           upserted_count = #{upsertedCount},
+           skipped_count = #{skippedCount},
+           failed_count = #{failedCount},
+           error_message = #{errorMessage}
+     WHERE id = #{id}
+  </update>
+</mapper>

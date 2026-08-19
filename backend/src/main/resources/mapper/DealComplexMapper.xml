@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.DealComplexMapper">
+
+  <select id="listComplexes" resultType="map">
+    SELECT apt_name, umd_name, sigungu_cd,
+           COUNT(*)                   AS cnt,
+           ROUND(AVG(deal_amount))    AS avg_amount,
+           ROUND(AVG(monthly_rent))   AS avg_rent,
+           MAX(deal_date)             AS last_date,
+           MAX(build_year)            AS build_year,
+           AVG(latitude)              AS lat,
+           AVG(longitude)             AS lng,
+           ROUND(AVG(total_score), 1) AS avg_score
+      FROM transaction_deals
+     WHERE deal_type = #{dealType}
+       AND latitude IS NOT NULL
+    <if test="gugunCode != null and gugunCode != ''">
+       AND sigungu_cd = #{gugunCode}
+    </if>
+    <if test="dongName != null and dongName != ''">
+       AND umd_name = #{dongName}
+    </if>
+     GROUP BY apt_name, umd_name, sigungu_cd
+     ORDER BY cnt DESC
+     LIMIT #{limit}
+  </select>
+
+  <select id="complexDeals" resultType="map">
+    SELECT deal_date, deal_amount, monthly_rent, exclusive_area_m2, floor, total_score, grade
+      FROM transaction_deals
+     WHERE deal_type = #{dealType}
+       AND apt_name = #{aptName}
+       AND umd_name = #{umdName}
+       AND sigungu_cd = #{sigunguCd}
+     ORDER BY deal_date DESC
+     LIMIT 100
+  </select>
+
+  <select id="monthlyTrend" resultType="map">
+    SELECT DATE_FORMAT(deal_date, '%Y-%m') AS ym,
+           ROUND(AVG(deal_amount))         AS avg_amount,
+           COUNT(*)                        AS cnt
+      FROM transaction_deals
+     WHERE deal_type = #{dealType}
+       AND apt_name = #{aptName}
+       AND umd_name = #{umdName}
+       AND sigungu_cd = #{sigunguCd}
+     GROUP BY ym
+     ORDER BY ym
+  </select>
+</mapper>

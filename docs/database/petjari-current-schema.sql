@@ -1,0 +1,19 @@
+-- PETJARI does not maintain a hand-merged executable "current schema" file.
+--
+-- Canonical schema history:
+--   backend/src/main/resources/db/migration/V*.sql
+-- Monetary contract:
+--   V1 properties의 보증금·월세·매매가·관리비와 추가 보증금은 원(KRW).
+--   V8 property_offers의 제안 거래가·월세도 원(KRW), 중개보수율은 퍼센트.
+--
+-- Safe setup:
+--   1. CREATE DATABASE petjari CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+--   2. Configure backend/.env.
+--   3. Start the backend and let Flyway apply every migration in order.
+--
+-- Review-only snapshots:
+--   docs/database/petjari-schema.sql
+--   docs/database/petjari-batch-ingestion-schema.sql
+--   docs/database/petjari-pet-fit-score-schema.sql
+--
+-- Do not execute the snapshots before Flyway; duplicate objects will conflict.

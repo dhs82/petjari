@@ -1,0 +1,186 @@
+# ============================================================
+# 펫자리 GitLab CI/CD — 새 저장소 초기화 중 비활성 상태
+# ============================================================
+# 이 파일은 ref 프로젝트의 검증 구조를 보존한 초안이다. 새 GitLab 프로젝트의
+# runner, 보호 브랜치, CI 변수와 실제 명령이 확인되기 전에는 파이프라인 성공을
+# 보장할 수 없으므로 workflow를 명시적으로 막아 둔다.
+#
+# 정의된 검증 후보:
+#   - Backend: Spotless, test, package
+#   - Frontend: lint, test, build
+#   - AI service: compileall, unittest
+#   - MR commit message: commitlint
+# 현재 상태: GitLab CI는 아래 workflow 규칙 때문에 실행되지 않는다.
+#
+# 다시 활성화하려면:
+#   1. 대상 GitLab 프로젝트에 runner를 연결한다.
+#   2. 필요한 비밀 값을 masked/protected CI 변수로 등록한다.
+#   3. 각 job 명령을 로컬에서 먼저 실행하고 성공 결과를 확인한다.
+#   4. 아래 `workflow:` 블록을 제거하고 시험 MR에서 pipeline을 검증한다.
+# ============================================================
+
+workflow:
+  rules:
+    - when: never
+
+# 아래 job 정의는 검토용으로 보존한다. workflow 해제 전 실제 runner에서 재검증한다.
+
+# 펫자리 GitLab CI/CD
+# 컨벤션 위반·테스트 실패는 머지 차단의 마지막 게이트.
+# 로컬에서 husky/Spotless가 1차 차단, 여기서 2차 차단.
+
+stages:
+  - lint
+  - test
+  - build
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -Dmaven.test.failure.ignore=false"
+  NODE_VERSION: "20"
+
+# ─────────────── 백엔드 ───────────────
+
+.backend-base: &backend-base
+  image: maven:3.9-eclipse-temurin-21
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-maven"
+    paths:
+      - .m2/repository/
+  before_script:
+    - cd backend
+
+backend-lint:
+  <<: *backend-base
+  stage: lint
+  script:
+    - mvn -B spotless:check
+  rules:
+    - changes:
+        - backend/**/*
+        - .gitlab-ci.yml
+
+backend-test:
+  <<: *backend-base
+  stage: test
+  script:
+    - mvn -B test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - backend/target/surefire-reports/TEST-*.xml
+    expire_in: 1 week
+  rules:
+    - changes:
+        - backend/**/*
+        - .gitlab-ci.yml
+
+backend-build:
+  <<: *backend-base
+  stage: build
+  script:
+    - mvn -B package -DskipTests
+  artifacts:
+    paths:
+      - backend/target/*.war
+      - backend/target/*.jar
+    expire_in: 1 week
+  rules:
+    - changes:
+        - backend/**/*
+        - .gitlab-ci.yml
+
+# ─────────────── 프론트엔드 ───────────────
+
+.frontend-base: &frontend-base
+  image: node:${NODE_VERSION}
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-npm"
+    paths:
+      - frontend/node_modules/
+  before_script:
+    - cd frontend
+    - npm ci --prefer-offline --no-audit
+
+frontend-lint:
+  <<: *frontend-base
+  stage: lint
+  script:
+    - npm run lint
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
+
+frontend-test:
+  <<: *frontend-base
+  stage: test
+  script:
+    - npm test -- --run
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
+
+frontend-build:
+  <<: *frontend-base
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist/
+    expire_in: 1 week
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
+
+# ─────────────── AI 서비스 ───────────────
+
+.ai-base: &ai-base
+  image: python:3.11
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-pip"
+    paths:
+      - .cache/pip/
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  before_script:
+    - cd ai-service
+    - python -m pip install --upgrade pip
+    - python -m pip install -r requirements.txt
+
+ai-compile:
+  <<: *ai-base
+  stage: lint
+  script:
+    - python -m compileall -q app tests
+  rules:
+    - changes:
+        - ai-service/**/*
+        - .gitlab-ci.yml
+
+ai-test:
+  <<: *ai-base
+  stage: test
+  script:
+    - python -m unittest discover -s tests -v
+  rules:
+    - changes:
+        - ai-service/**/*
+        - .gitlab-ci.yml
+
+# ─────────────── 커밋 메시지 ───────────────
+
+commitlint:
+  stage: lint
+  image: node:${NODE_VERSION}
+  before_script:
+    - cd frontend
+    - npm ci --prefer-offline --no-audit
+  script:
+    # MR의 모든 커밋이 Conventional Commits를 따르는지 검증
+    - npx commitlint --from=$CI_MERGE_REQUEST_DIFF_BASE_SHA --to=HEAD --verbose
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"

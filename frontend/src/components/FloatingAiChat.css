@@ -1,0 +1,431 @@
+.ai-chat-fab {
+  position: fixed;
+  right: 30px;
+  bottom: 28px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border: 1px solid #e0e5ed;
+  border-radius: 50%;
+  background: #fff;
+  color: #2f7d5c;
+  box-shadow: 0 12px 32px rgba(47, 125, 92, 0.22);
+  transform-origin: center;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+  animation:
+    ai-fab-enter 0.28s ease-out both,
+    ai-fab-breathe 3.8s ease-in-out 0.4s infinite;
+}
+
+.ai-chat-fab::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(47, 125, 92, 0.18);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ai-fab-ring 3s ease-out infinite;
+}
+
+.ai-chat-fab svg {
+  transition: transform 0.2s ease;
+}
+
+.ai-chat-fab:hover,
+.ai-chat-fab:focus-visible {
+  border-color: #2f7d5c;
+  box-shadow: 0 16px 38px rgba(47, 125, 92, 0.28);
+  transform: translateY(-3px) scale(1.04);
+}
+
+.ai-chat-fab:hover::before,
+.ai-chat-fab:focus-visible::before {
+  opacity: 1;
+}
+
+.ai-chat-fab:hover svg,
+.ai-chat-fab:focus-visible svg {
+  transform: rotate(-6deg) scale(1.04);
+}
+
+.ai-chat-widget {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  width: min(430px, calc(100vw - 32px));
+  height: min(560px, calc(100vh - 64px));
+  overflow: hidden;
+  border: 1px solid #e1e5ec;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(20, 35, 60, 0.24);
+}
+
+.ai-chat-widget__head,
+.ai-chat-widget__actions {
+  display: flex;
+  align-items: center;
+}
+
+.ai-chat-widget__head {
+  justify-content: space-between;
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.ai-chat-widget__head p,
+.ai-chat-widget__head h3 {
+  margin: 0;
+}
+
+.ai-chat-widget__head p {
+  margin-bottom: 5px;
+  color: #2f7d5c;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ai-chat-widget__head h3 {
+  color: #1a1a1a;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ai-chat-widget__icon,
+.ai-chat-widget__tool,
+.ai-chat-widget__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+}
+
+.ai-chat-widget__icon,
+.ai-chat-widget__tool {
+  background: #f3f5f8;
+  color: #667386;
+}
+
+.ai-chat-widget__icon {
+  width: 34px;
+  height: 34px;
+}
+
+.ai-chat-widget__log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 18px;
+  background: #fafbfc;
+}
+
+.ai-chat-widget__message {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 92%;
+  animation: ai-message-enter 0.18s ease-out both;
+}
+
+.ai-chat-widget__message.is-user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+  animation-name: ai-message-enter-user;
+}
+
+.ai-chat-widget__avatar {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2f7d5c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 32px;
+  text-align: center;
+}
+
+.ai-chat-widget__message.is-user .ai-chat-widget__avatar {
+  background: #1f9254;
+}
+
+.ai-chat-widget__message p,
+.ai-chat-widget__prompt {
+  border: 1px solid #e0e5ed;
+  border-radius: 14px;
+  background: #fff;
+  color: #263247;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ai-chat-widget__message p {
+  margin: 0;
+  padding: 11px 13px;
+  white-space: pre-wrap;
+}
+
+.ai-chat-widget__message.is-user p {
+  border-color: #d9eadf;
+  background: #eaf6ef;
+}
+
+.ai-chat-widget__prompts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: 41px;
+}
+
+.ai-chat-widget__prompt {
+  padding: 10px 12px;
+  text-align: left;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.ai-chat-widget__prompt:hover,
+.ai-chat-widget__prompt:focus-visible {
+  border-color: #b9c9dc;
+  box-shadow: 0 8px 18px rgba(26, 45, 70, 0.08);
+  transform: translateY(-1px);
+}
+
+.ai-chat-widget__error {
+  margin: 12px 18px 0;
+  color: #c0392b;
+  font-size: 12px;
+}
+
+.ai-chat-widget__form {
+  padding: 14px 16px 16px;
+  border-top: 1px solid #edf0f5;
+}
+
+.ai-chat-widget__input {
+  width: 100%;
+  min-height: 78px;
+  max-height: 150px;
+  resize: vertical;
+  padding: 13px;
+  border: 1px solid #d9dce1;
+  border-radius: 16px;
+  color: #222;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  outline: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.ai-chat-widget__input:focus {
+  border-color: #2f7d5c;
+  box-shadow: 0 0 0 3px rgba(47, 125, 92, 0.1);
+}
+
+.ai-chat-widget__actions {
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ai-chat-widget__tool,
+.ai-chat-widget__send {
+  width: 38px;
+  height: 38px;
+  transition:
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.ai-chat-widget__actions span {
+  color: #999;
+  font-size: 12px;
+  text-align: right;
+}
+
+.ai-chat-widget__send {
+  background: #2f7d5c;
+  color: #fff;
+}
+
+.ai-chat-widget__tool:hover,
+.ai-chat-widget__tool:focus-visible,
+.ai-chat-widget__send:not(:disabled):hover,
+.ai-chat-widget__send:not(:disabled):focus-visible {
+  box-shadow: 0 8px 18px rgba(26, 45, 70, 0.12);
+  transform: translateY(-1px);
+}
+
+.ai-chat-widget__send:disabled {
+  cursor: not-allowed;
+  background: #d6dce8;
+}
+
+.ai-chat-widget__typing-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-chat-widget__typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ai-chat-widget__typing span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #2f7d5c;
+  animation: ai-typing-dot 1s ease-in-out infinite;
+}
+
+.ai-chat-widget__typing span:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.ai-chat-widget__typing span:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+@media (max-width: 767px) {
+  .ai-chat-fab {
+    right: 18px;
+    bottom: 18px;
+  }
+
+  .ai-chat-widget {
+    right: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+    height: min(620px, calc(100vh - 24px));
+    border-radius: 18px;
+  }
+}
+
+@keyframes ai-fab-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ai-fab-breathe {
+  0%,
+  100% {
+    box-shadow: 0 12px 32px rgba(47, 125, 92, 0.22);
+  }
+
+  50% {
+    box-shadow: 0 16px 40px rgba(47, 125, 92, 0.3);
+  }
+}
+
+@keyframes ai-fab-ring {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.86);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes ai-message-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes ai-message-enter-user {
+  from {
+    opacity: 0;
+    transform: translateX(8px) translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes ai-typing-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-chat-fab,
+  .ai-chat-fab::before,
+  .ai-chat-widget__message,
+  .ai-chat-widget__typing span {
+    animation: none;
+  }
+
+  .ai-chat-fab,
+  .ai-chat-fab svg,
+  .ai-chat-widget__prompt,
+  .ai-chat-widget__input,
+  .ai-chat-widget__tool,
+  .ai-chat-widget__send {
+    transition: none;
+  }
+
+  .ai-chat-fab:hover,
+  .ai-chat-fab:focus-visible,
+  .ai-chat-fab:hover svg,
+  .ai-chat-fab:focus-visible svg,
+  .ai-chat-widget__prompt:hover,
+  .ai-chat-widget__prompt:focus-visible,
+  .ai-chat-widget__tool:hover,
+  .ai-chat-widget__tool:focus-visible,
+  .ai-chat-widget__send:not(:disabled):hover,
+  .ai-chat-widget__send:not(:disabled):focus-visible {
+    transform: none;
+  }
+}

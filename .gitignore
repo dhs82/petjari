@@ -1,0 +1,55 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+*.log.*
+*.err.log
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# IntelliJ IDEA local/user files
+**/.idea/
+*.iml
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries/
+.idea/**/shelf/
+.idea/**/httpRequests/
+.idea/**/dataSources/
+.idea/**/dataSources.local.xml
+*.iws
+
+# VS Code
+.vscode/
+
+# Claude Code (개인 설정만 ignore — settings.json은 팀 공유)
+.claude/settings.local.json
+.claude/.session/
+
+# Java / Maven
+**/target/
+*.class
+
+# Node / Vite
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Coverage and temporary files
+**/coverage/
+*.tmp
+*.temp
+*.err
+
+# 대용량 데이터 덤프(더미) — git에 올리지 않고 별도 공유(파일전송/LFS)
+docs/database/petjari-seed-data.sql
+docs/database/petjari-full-seed.sql
+# 루트에 떨군 DB 덤프(mysqldump 등) — 절대 커밋 금지
+/petjari-db-*.sql

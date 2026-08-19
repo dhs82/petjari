@@ -1,0 +1,70 @@
+# Git 줄 끝/인코딩 정규화 — 모든 OS에서 동일한 결과
+# https://git-scm.com/docs/gitattributes
+
+# 기본: 텍스트는 자동 감지 + LF로 저장
+* text=auto eol=lf
+
+# 텍스트 파일 명시 (자동 감지 보강)
+*.java text
+*.kt text
+*.vue text
+*.js text
+*.jsx text
+*.ts text
+*.tsx text
+*.json text
+*.json5 text
+*.md text
+*.markdown text
+*.txt text
+*.yml text
+*.yaml text
+*.toml text
+*.html text
+*.htm text
+*.css text
+*.scss text
+*.sass text
+*.less text
+*.xml text
+*.svg text
+*.sql text
+*.properties text
+*.gitignore text
+*.gitattributes text
+*.editorconfig text
+*.env.example text
+Dockerfile text
+*.dockerfile text
+
+# Windows 전용 — CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 바이너리 — 변환 금지
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tar binary
+*.gz binary
+*.jar binary
+*.war binary
+*.class binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+
+# 통계 / linguist 힌트 (GitHub/GitLab 언어 통계용)
+*.md linguist-detectable=true
+*.vue linguist-detectable=true linguist-language=Vue
+
+# 머지 시 자동 충돌 회피
+package-lock.json -diff

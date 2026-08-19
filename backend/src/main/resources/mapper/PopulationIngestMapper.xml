@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.PopulationIngestMapper">
+
+  <insert id="upsert" parameterType="map">
+    INSERT INTO region_population
+      (admin_code, base_ym, sido_name, sigungu_name, dong_name, total, male, female,
+       age_0_9, age_10_19, age_20_29, age_30_39, age_40_49, age_50_59, age_60_69, age_70_79, age_80_plus,
+       elderly_65_plus, source, synced_at, created_at)
+    VALUES
+      (#{adminCode}, #{baseYm}, #{sidoName}, #{sigunguName}, #{dongName}, #{total}, #{male}, #{female},
+       #{age0_9}, #{age10_19}, #{age20_29}, #{age30_39}, #{age40_49}, #{age50_59}, #{age60_69}, #{age70_79}, #{age80_plus},
+       #{elderly}, 'MOIS', CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6))
+    ON DUPLICATE KEY UPDATE
+       sido_name = VALUES(sido_name),
+       sigungu_name = VALUES(sigungu_name),
+       dong_name = VALUES(dong_name),
+       total = VALUES(total),
+       male = VALUES(male),
+       female = VALUES(female),
+       age_0_9 = VALUES(age_0_9),
+       age_10_19 = VALUES(age_10_19),
+       age_20_29 = VALUES(age_20_29),
+       age_30_39 = VALUES(age_30_39),
+       age_40_49 = VALUES(age_40_49),
+       age_50_59 = VALUES(age_50_59),
+       age_60_69 = VALUES(age_60_69),
+       age_70_79 = VALUES(age_70_79),
+       age_80_plus = VALUES(age_80_plus),
+       elderly_65_plus = VALUES(elderly_65_plus),
+       synced_at = CURRENT_TIMESTAMP(6)
+  </insert>
+</mapper>

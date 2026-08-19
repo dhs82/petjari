@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.pyc
+**/.ipynb_checkpoints/
+
+# Local virtual environments
+.venv/
+venv/
+
+# Local environment files
+.env
+
+# Elastic Beanstalk deployment artifacts
+deploy/
+petjari-ai-eb.zip
+
+# Model weights and training outputs are injected at runtime, never committed.
+models/**
+!models/README.md
+!models/.gitkeep
+distortion_detector/checkpoints/**
+!distortion_detector/checkpoints/README.md
+!distortion_detector/checkpoints/.gitkeep
+
+# Raw, processed, and training datasets are reproducible/local artifacts.
+data/**
+!data/README.md
+!data/.gitkeep

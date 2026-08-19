@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.AdminStatisticsMapper">
+
+  <select id="findKpiCounts" resultType="map">
+    SELECT
+      (SELECT COUNT(*) FROM users WHERE deleted_at IS NULL) AS total_users,
+      (SELECT COUNT(*) FROM users WHERE deleted_at IS NULL AND status = 'ACTIVE') AS active_users,
+      (SELECT COUNT(*) FROM users WHERE deleted_at IS NULL AND role = 'AGENT') AS agent_users,
+      (SELECT COUNT(*) FROM users WHERE deleted_at IS NULL AND role = 'ADMIN') AS admin_users,
+      (SELECT COUNT(*) FROM properties WHERE deleted_at IS NULL) AS total_properties,
+      (SELECT COUNT(*) FROM properties WHERE deleted_at IS NULL AND status = 'ACTIVE') AS active_properties,
+      (SELECT COUNT(*) FROM properties WHERE deleted_at IS NULL AND status = 'PENDING') AS pending_properties,
+      (SELECT COUNT(*) FROM properties WHERE deleted_at IS NULL AND status = 'REJECTED') AS rejected_properties,
+      (SELECT COUNT(*) FROM properties WHERE deleted_at IS NULL AND is_sold = TRUE) AS sold_properties,
+      (SELECT COUNT(*) FROM reports) AS total_reports,
+      (SELECT COUNT(*) FROM reports WHERE status IN ('RECEIVED', 'REVIEWING')) AS open_reports,
+      (SELECT COUNT(*) FROM reports WHERE status = 'RESOLVED') AS resolved_reports,
+      (SELECT COUNT(*) FROM reviews WHERE deleted_at IS NULL) AS total_reviews,
+      (SELECT COUNT(*) FROM property_offers) AS total_offers,
+      (SELECT COUNT(*) FROM property_offers WHERE status = 'SELECTED') AS selected_offers,
+      (SELECT COUNT(*)
+         FROM property_pet_fit_scores pas
+         JOIN properties p ON p.id = pas.property_id
+        WHERE p.deleted_at IS NULL) AS scored_properties,
+      (SELECT COALESCE(AVG(pas.total_score), 0)
+         FROM property_pet_fit_scores pas
+         JOIN properties p ON p.id = pas.property_id
+        WHERE p.deleted_at IS NULL) AS average_pet_fit_score,
+      (SELECT COUNT(*)
+         FROM properties
+        WHERE deleted_at IS NULL
+          AND listing_type = 'BY_OWNER'
+          AND accepting_offers = TRUE) AS owner_listings
+  </select>
+
+  <select id="findUserRoleBreakdown" resultType="map">
+    SELECT role AS item_key, role AS item_label, COUNT(*) AS count
+      FROM users
+     WHERE deleted_at IS NULL
+     GROUP BY role
+     ORDER BY count DESC
+  </select>
+
+  <select id="findUserStatusBreakdown" resultType="map">
+    SELECT status AS item_key, status AS item_label, COUNT(*) AS count
+      FROM users
+     WHERE deleted_at IS NULL
+     GROUP BY status
+     ORDER BY count DESC
+  </select>
+
+  <select id="findPropertyStatusBreakdown" resultType="map">
+    SELECT status AS item_key, status AS item_label, COUNT(*) AS count
+      FROM properties
+     WHERE deleted_at IS NULL
+     GROUP BY status
+     ORDER BY count DESC
+  </select>
+
+  <select id="findPropertyTypeBreakdown" resultType="map">
+    SELECT property_type AS item_key, property_type AS item_label, COUNT(*) AS count
+      FROM properties
+     WHERE deleted_at IS NULL
+     GROUP BY property_type
+     ORDER BY count DESC
+  </select>
+
+  <select id="findTradeTypeBreakdown" resultType="map">
+    SELECT trade_type AS item_key, trade_type AS item_label, COUNT(*) AS count
+      FROM properties
+     WHERE deleted_at IS NULL
+     GROUP BY trade_type
+     ORDER BY count DESC
+  </select>
+
+  <select id="findReportStatusBreakdown" resultType="map">
+    SELECT status AS item_key, status AS item_label, COUNT(*) AS count
+      FROM reports
+     GROUP BY status
+     ORDER BY count DESC
+  </select>
+
+  <select id="findReportTypeBreakdown" resultType="map">
+    SELECT report_type AS item_key, report_type AS item_label, COUNT(*) AS count
+      FROM reports
+     GROUP BY report_type
+     ORDER BY count DESC
+     LIMIT 8
+  </select>
+
+  <select id="findOfferStatusBreakdown" resultType="map">
+    SELECT status AS item_key, status AS item_label, COUNT(*) AS count
+      FROM property_offers
+     GROUP BY status
+     ORDER BY count DESC
+  </select>
+
+  <select id="findPetFitScoreDistribution" resultType="map">
+    SELECT CASE
+             WHEN pas.total_score &lt; 40 THEN '0_39'
+             WHEN pas.total_score &lt; 60 THEN '40_59'
+             WHEN pas.total_score &lt; 80 THEN '60_79'
+             ELSE '80_100'
+           END AS item_key,
+           COUNT(*) AS count
+      FROM property_pet_fit_scores pas
+      JOIN properties p ON p.id = pas.property_id
+     WHERE p.deleted_at IS NULL
+     GROUP BY item_key
+  </select>
+
+  <select id="findPetPolicyCoverage" resultType="map">
+    SELECT COALESCE(SUM(CASE WHEN pa.property_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS policy,
+           COALESCE(SUM(CASE WHEN pas.property_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS scored,
+           COALESCE(SUM(CASE WHEN p.latitude IS NOT NULL AND p.longitude IS NOT NULL THEN 1 ELSE 0 END), 0) AS geocoded,
+           COALESCE(SUM(CASE WHEN pi.property_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS imaged
+      FROM properties p
+      LEFT JOIN property_pet_policies pa ON pa.property_id = p.id
+      LEFT JOIN property_pet_fit_scores pas ON pas.property_id = p.id
+      LEFT JOIN (SELECT DISTINCT property_id FROM property_images) pi ON pi.property_id = p.id
+     WHERE p.deleted_at IS NULL
+  </select>
+
+  <sql id="dailyUsersSql">
+    SELECT CAST(created_at AS DATE) AS stat_day, COUNT(*) AS count
+      FROM users
+     WHERE deleted_at IS NULL
+       AND created_at >= #{startDate}
+     GROUP BY CAST(created_at AS DATE)
+  </sql>
+
+  <sql id="dailyPropertiesSql">
+    SELECT CAST(created_at AS DATE) AS stat_day, COUNT(*) AS count
+      FROM properties
+     WHERE deleted_at IS NULL
+       AND created_at >= #{startDate}
+     GROUP BY CAST(created_at AS DATE)
+  </sql>
+
+  <sql id="dailyReportsSql">
+    SELECT CAST(created_at AS DATE) AS stat_day, COUNT(*) AS count
+      FROM reports
+     WHERE created_at >= #{startDate}
+     GROUP BY CAST(created_at AS DATE)
+  </sql>
+
+  <sql id="dailyReviewsSql">
+    SELECT CAST(created_at AS DATE) AS stat_day, COUNT(*) AS count
+      FROM reviews
+     WHERE deleted_at IS NULL
+       AND created_at >= #{startDate}
+     GROUP BY CAST(created_at AS DATE)
+  </sql>
+
+  <sql id="dailyOffersSql">
+    SELECT CAST(created_at AS DATE) AS stat_day, COUNT(*) AS count
+      FROM property_offers
+     WHERE created_at >= #{startDate}
+     GROUP BY CAST(created_at AS DATE)
+  </sql>
+
+  <select id="findDailyUsers" resultType="map"><include refid="dailyUsersSql"/></select>
+  <select id="findDailyProperties" resultType="map"><include refid="dailyPropertiesSql"/></select>
+  <select id="findDailyReports" resultType="map"><include refid="dailyReportsSql"/></select>
+  <select id="findDailyReviews" resultType="map"><include refid="dailyReviewsSql"/></select>
+  <select id="findDailyOffers" resultType="map"><include refid="dailyOffersSql"/></select>
+
+  <select id="findTopRegions" resultType="map">
+    SELECT TRIM(CONCAT(COALESCE(r.sido, ''), ' ', COALESCE(r.sigungu, ''), ' ', COALESCE(r.eupmyeondong, ''))) AS region_name,
+           COUNT(*) AS property_count,
+           SUM(CASE WHEN p.status = 'ACTIVE' THEN 1 ELSE 0 END) AS active_count,
+           COALESCE(AVG(pas.total_score), 0) AS average_score
+      FROM properties p
+      JOIN regions r ON r.id = p.region_id
+      LEFT JOIN property_pet_fit_scores pas ON pas.property_id = p.id
+     WHERE p.deleted_at IS NULL
+     GROUP BY region_name
+     ORDER BY property_count DESC, active_count DESC
+     LIMIT 6
+  </select>
+
+  <select id="findTopAgents" resultType="map">
+    SELECT u.name AS agent_name,
+           u.email AS agent_email,
+           COUNT(p.id) AS total_properties,
+           SUM(CASE WHEN p.status = 'ACTIVE' THEN 1 ELSE 0 END) AS active_properties,
+           SUM(CASE WHEN p.status = 'PENDING' THEN 1 ELSE 0 END) AS pending_properties,
+           SUM(CASE WHEN p.status = 'REJECTED' THEN 1 ELSE 0 END) AS rejected_properties
+      FROM users u
+      JOIN properties p ON p.agent_user_id = u.id AND p.deleted_at IS NULL
+     WHERE u.deleted_at IS NULL
+     GROUP BY u.id, u.name, u.email
+     ORDER BY total_properties DESC, active_properties DESC
+     LIMIT 6
+  </select>
+
+  <select id="findOpenReportCreatedAts" resultType="map">
+    SELECT created_at
+      FROM reports
+     WHERE status IN ('RECEIVED', 'REVIEWING')
+  </select>
+</mapper>

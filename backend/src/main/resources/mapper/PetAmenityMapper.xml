@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.PetAmenityMapper">
+
+  <select id="findByType" resultType="map">
+    SELECT name, facility_type,
+           attributes->>'$.subType' AS sub_type,
+           latitude, longitude, address,
+           attributes->>'$.phone' AS phone
+      FROM facilities
+     WHERE facility_type = #{facilityType}
+       AND latitude IS NOT NULL
+       AND longitude IS NOT NULL
+       <if test="minLat != null and maxLat != null and minLng != null and maxLng != null">
+         AND latitude BETWEEN #{minLat} AND #{maxLat}
+         AND longitude BETWEEN #{minLng} AND #{maxLng}
+       </if>
+     ORDER BY id
+     LIMIT #{limit}
+  </select>
+</mapper>

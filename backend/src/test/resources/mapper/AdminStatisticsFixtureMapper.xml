@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.AdminStatisticsFixtureMapper">
+
+  <insert id="insertUser" parameterType="map" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO users (email, identity_email_hash, password_hash, name, role, status)
+    VALUES (#{email}, #{identityEmailHash}, 'encoded-password', #{name}, #{role}, 'ACTIVE')
+  </insert>
+
+  <insert id="insertRegion" parameterType="map" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO regions (sido, sigungu, eupmyeondong, legal_dong_code, latitude, longitude)
+    VALUES (#{sido}, #{sigungu}, #{eupmyeondong}, #{code}, 37.5000000, 127.0000000)
+  </insert>
+
+  <insert id="insertProperty" parameterType="map" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO properties (
+        agent_user_id, region_id, title, property_type, trade_type, status,
+        listing_type, accepting_offers, is_sold, address, latitude, longitude
+    )
+    VALUES (
+        #{agentId}, #{regionId}, #{title}, #{propertyType}, #{tradeType}, #{status},
+        'BY_OWNER', #{acceptingOffers}, false, '서울특별시 송파구 테스트로 1', 37.5000000, 127.0000000
+    )
+  </insert>
+
+  <insert id="insertPetPolicy" parameterType="map">
+    INSERT INTO property_pet_policies (
+        property_id, pet_allowed, allowed_pet_types, max_pet_size, max_pet_count,
+        has_elevator, has_safety_gate, has_non_slip_floor
+    )
+    VALUES (#{propertyId}, true, 'DOG,CAT', 'ANY', 2, true, true, true)
+  </insert>
+
+  <insert id="insertPetFitScore" parameterType="map">
+    INSERT INTO property_pet_fit_scores (property_id, total_score, grade)
+    VALUES (#{propertyId}, #{score}, 'A')
+  </insert>
+
+  <insert id="insertImage" parameterType="map">
+    INSERT INTO property_images (property_id, image_url, image_type)
+    VALUES (#{propertyId}, 'https://example.com/property.jpg', 'MAIN')
+  </insert>
+
+  <insert id="insertReport" parameterType="map">
+    INSERT INTO reports (
+        reporter_user_id, property_id, report_type, reason, status, handled_by, handled_at, created_at
+    )
+    VALUES (#{reporterId}, #{propertyId}, #{reportType}, '반려동물 입주 정책 확인 요청', #{status}, #{adminId}, CURRENT_TIMESTAMP, #{createdAt})
+  </insert>
+
+  <insert id="insertReview" parameterType="map">
+    INSERT INTO reviews (property_id, user_id, rating, pet_living_rating, content)
+    VALUES (#{propertyId}, #{userId}, 5, 4, '미끄럼 방지 바닥과 발코니 안전 시설을 확인했어요')
+  </insert>
+
+  <insert id="insertOffer" parameterType="map">
+    INSERT INTO property_offers (property_id, agent_user_id, offer_amount, brokerage_fee_rate, status)
+    VALUES (#{propertyId}, #{agentId}, 30000, 0.6, #{status})
+  </insert>
+</mapper>

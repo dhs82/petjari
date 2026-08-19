@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.FacilityUpsertMapper">
+
+  <insert id="upsert" parameterType="map">
+    INSERT INTO facilities
+      (facility_type, external_id, name, address, latitude, longitude,
+       attributes, source, content_hash, synced_at, created_at, updated_at)
+    VALUES
+      (#{facilityType}, #{externalId}, #{name}, #{address}, #{latitude}, #{longitude},
+       #{attributes}, #{source}, #{contentHash}, CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6))
+    ON DUPLICATE KEY UPDATE
+       name = VALUES(name),
+       address = VALUES(address),
+       latitude = VALUES(latitude),
+       longitude = VALUES(longitude),
+       attributes = VALUES(attributes),
+       content_hash = VALUES(content_hash),
+       synced_at = CURRENT_TIMESTAMP(6),
+       updated_at = CURRENT_TIMESTAMP(6)
+  </insert>
+</mapper>

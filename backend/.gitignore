@@ -1,0 +1,73 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### Logs ###
+*.log
+*.log.*
+*.err.log
+
+### Local env ###
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+application-*.local.yml
+application-*.local.yaml
+
+### IntelliJ IDEA ###
+.idea/
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/shelf/
+.idea/**/httpRequests/
+.idea/**/dataSources/
+.idea/**/dataSources.local.xml
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### 펫자리 - 외부데이터 원본 파일 (용량 큼, 수동 다운로드) ###
+# data/raw/<dataset>/ 아래 원본(csv/json/xml)은 커밋하지 않는다.
+# 폴더 구조와 README, .gitkeep 만 추적한다.
+data/raw/**
+!data/raw/
+!data/raw/**/
+!data/raw/**/README.md
+!data/raw/**/.gitkeep
+
+### DB 백업 덤프 (용량 큼, 로컬 보관) ###
+data/backups/

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.PetProfileMapper">
+
+  <select id="findByUserId" resultType="map">
+    SELECT primary_pet_type, pet_size, pet_count, has_mobility_needs,
+           needs_quiet_home, needs_nearby_vet, needs_walking_space, note
+      FROM user_pet_profiles
+     WHERE user_id = #{userId}
+  </select>
+
+  <insert id="save" parameterType="map">
+    INSERT INTO user_pet_profiles (
+        user_id, primary_pet_type, pet_size, pet_count, has_mobility_needs,
+        needs_quiet_home, needs_nearby_vet, needs_walking_space, note
+    )
+    VALUES (
+        #{userId}, #{primaryPetType}, #{petSize}, #{petCount}, #{hasMobilityNeeds},
+        #{needsQuietHome}, #{needsNearbyVet}, #{needsWalkingSpace}, #{note}
+    )
+    ON DUPLICATE KEY UPDATE
+        primary_pet_type = VALUES(primary_pet_type),
+        pet_size = VALUES(pet_size),
+        pet_count = VALUES(pet_count),
+        has_mobility_needs = VALUES(has_mobility_needs),
+        needs_quiet_home = VALUES(needs_quiet_home),
+        needs_nearby_vet = VALUES(needs_nearby_vet),
+        needs_walking_space = VALUES(needs_walking_space),
+        note = VALUES(note)
+  </insert>
+</mapper>

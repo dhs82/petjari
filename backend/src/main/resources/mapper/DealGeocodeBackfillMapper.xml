@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.petjari.mapper.DealGeocodeBackfillMapper">
+
+  <select id="findParcels" resultType="map">
+    SELECT sigungu_cd, umd_name, jibun, COUNT(*) AS cnt
+      FROM transaction_deals
+     WHERE jibun IS NOT NULL
+       AND jibun != ''
+     GROUP BY sigungu_cd, umd_name, jibun
+     ORDER BY cnt DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <update id="updateParcelCoordinates">
+    UPDATE transaction_deals
+       SET latitude = #{latitude},
+           longitude = #{longitude}
+     WHERE sigungu_cd = #{sigunguCd}
+       AND umd_name = #{umdName}
+       AND jibun = #{jibun}
+  </update>
+</mapper>

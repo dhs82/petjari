@@ -1,0 +1,164 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /petjari
+
+spring:
+  web:
+    resources:
+      add-mappings: true
+  servlet:
+    multipart:
+      # 매물 사진 업로드: 프론트(PropertyImageUploader)는 장당 5MB·최대 5장 허용.
+      # Spring 기본(파일 1MB·요청 10MB)은 사진 한 장에도 413을 내므로 여유 있게 상향.
+      max-file-size: ${PETJARI_UPLOAD_MAX_FILE_SIZE:10MB}
+      max-request-size: ${PETJARI_UPLOAD_MAX_REQUEST_SIZE:60MB}
+  batch:
+    job:
+      # 잡을 부팅 시 자동 실행하지 않는다. REST 트리거(/api/batch/...) 또는 테스트에서 실행.
+      enabled: false
+    jdbc:
+      # BATCH_* 메타 테이블은 Flyway(V4)가 생성하므로 never. 자세한 절차는 docs/runbook/external-data-batch.md.
+      initialize-schema: ${PETJARI_BATCH_INIT_SCHEMA:never}
+  flyway:
+    # 부팅 시 db/migration/V__*.sql 을 petjari DataSource(@Primary=batchDataSource)에 자동 적용.
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    # baseline 을 0으로: 스키마에 잔존 객체가 있어도 V1 부터 모두 적용(기본 1이면 V1을 건너뜀).
+    baseline-version: 0
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+petjari:
+  web:
+    cors:
+      allowed-origins: ${PETJARI_CORS_ALLOWED_ORIGINS:${FRONTEND_BASE_URL:http://localhost:5173},https://petjari-ssafy.cloud,https://www.petjari-ssafy.cloud}
+  auth:
+    login-throttle:
+      max-failures: ${PETJARI_LOGIN_MAX_FAILURES:5}
+      lock-seconds: ${PETJARI_LOGIN_LOCK_SECONDS:300}
+      retention-seconds: ${PETJARI_LOGIN_RETENTION_SECONDS:1800}
+      max-tracked-identifiers: ${PETJARI_LOGIN_MAX_TRACKED_IDENTIFIERS:10000}
+    jwt:
+      secret: ${PETJARI_JWT_SECRET:}
+      issuer: ${PETJARI_JWT_ISSUER:petjari}
+      access-token-ttl-minutes: ${PETJARI_JWT_ACCESS_TOKEN_TTL_MINUTES:720}
+    oauth:
+      frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
+      kakao:
+        client-id: ${KAKAO_CLIENT_ID:}
+        client-secret: ${KAKAO_CLIENT_SECRET:}
+        redirect-uri: ${KAKAO_REDIRECT_URI:http://localhost:8080/petjari/api/auth/oauth/kakao/callback}
+        authorization-uri: https://kauth.kakao.com/oauth/authorize
+        token-uri: https://kauth.kakao.com/oauth/token
+        user-info-uri: https://kapi.kakao.com/v2/user/me
+  batch:
+    datasource:
+      # PETJARI 정본 스키마 — Spring Batch 메타, 서비스 도메인, 외부 데이터가 사는 DB.
+      url: ${PETJARI_BATCH_DB_URL:jdbc:mysql://localhost:3306/petjari?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&rewriteBatchedStatements=true}
+      username: ${PETJARI_BATCH_DB_USERNAME:petjari}
+      password: ${PETJARI_BATCH_DB_PASSWORD:change-me}
+  upload:
+    # JSON 매물 등록은 업로드 API가 발급한 URL만 허용한다. 이전 CDN이 있으면 정확한 호스트를 쉼표로 추가한다.
+    allowed-image-hosts: ${PETJARI_ALLOWED_IMAGE_HOSTS:}
+    s3:
+      bucket: ${PETJARI_S3_BUCKET:}
+      region: ${AWS_REGION:ap-northeast-2}
+      public-base-url: ${PETJARI_S3_PUBLIC_BASE_URL:}
+      key-prefix: ${PETJARI_S3_KEY_PREFIX:properties}
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      completions-path: ${OPENAI_COMPLETIONS_PATH:/v1/chat/completions}
+      model: ${OPENAI_MODEL:gpt-5.4-mini}
+      max-completion-tokens: ${OPENAI_MAX_COMPLETION_TOKENS:1200}
+      # 외부 AI에 이메일/이름 대신 보내는 HMAC 기반 가명 식별자의 서버 비밀값.
+      safety-identifier-secret: ${OPENAI_SAFETY_IDENTIFIER_SECRET:${PETJARI_JWT_SECRET:}}
+    # 매물 사진 가전/가구 옵션 인식 (ai-service FastAPI YOLO). 등록 폼 옵션 자동 체크용.
+    detection:
+      base-url: ${PETJARI_AI_SERVICE_BASE_URL:http://localhost:8001}
+      detect-path: ${PETJARI_AI_SERVICE_DETECT_PATH:/detect}
+      # 사진 비율 왜곡(가로 늘림) 판정 엔드포인트. 업로드 시점에 사진별로 호출.
+      distortion-path: ${PETJARI_AI_SERVICE_DISTORTION_PATH:/distortion/detect}
+      connect-timeout-ms: ${PETJARI_AI_SERVICE_CONNECT_TIMEOUT_MS:3000}
+      read-timeout-ms: ${PETJARI_AI_SERVICE_READ_TIMEOUT_MS:30000}
+      enabled: ${PETJARI_AI_SERVICE_ENABLED:true}
+  external:
+    kakao-local:
+      # Kakao Local API: address -> coordinates. REST API key comes from KAKAO_REST_API_KEY.
+      base-url: ${KAKAO_LOCAL_API_BASE_URL:https://dapi.kakao.com}
+    news-rss:
+      # 보도자료(/api/news)는 공개 RSS 검색 결과를 읽어 화면용 기사 목록으로 변환한다.
+      feed-url-template: ${NEWS_RSS_FEED_URL_TEMPLATE:https://news.google.com/rss/search?q={query}&hl=ko&gl=KR&ceid=KR:ko}
+      default-query: ${NEWS_RSS_DEFAULT_QUERY:"반려동물 동반 주거" OR "반려동물 허용 주택" OR 펫세권 OR 부동산}
+      user-agent: ${NEWS_RSS_USER_AGENT:Mozilla/5.0 (compatible; PetjariBot/1.0)}
+      max-results: ${NEWS_RSS_MAX_RESULTS:20}
+      # RSS 자체에 이미지가 없으면 첫 N건만 og:image를 추가 조회한다. 0이면 비활성화.
+      image-lookup-limit: ${NEWS_RSS_IMAGE_LOOKUP_LIMIT:20}
+      cache-ttl-seconds: ${NEWS_RSS_CACHE_TTL_SECONDS:600}
+      connect-timeout-ms: ${NEWS_RSS_CONNECT_TIMEOUT_MS:5000}
+      read-timeout-ms: ${NEWS_RSS_READ_TIMEOUT_MS:8000}
+    hira-hospital:
+      # 건강보험심사평가원 일반 병원정보. 지역 생활정보로만 보존하며 동물병원/펫 적합도에 사용하지 않는다.
+      base-url: ${HIRA_HOSP_INFO_API_BASE_URL:https://apis.data.go.kr/B551182/hospInfoServicev2}
+      operation: ${HIRA_HOSP_INFO_OPERATION:getHospBasisList}
+      # data.go.kr 일반 인증키는 활용신청한 모든 API가 공유 → per-API 키 없으면 공통 키로 폴백.
+      service-key: ${HIRA_HOSP_INFO_SERVICE_KEY_DECODED:${DATA_GO_KR_SERVICE_KEY_DECODED:}}
+      default-num-of-rows: ${HIRA_HOSP_INFO_NUM_OF_ROWS:30}
+      default-max-pages: ${HIRA_HOSP_INFO_MAX_PAGES:1}
+      connect-timeout-ms: 5000
+      # data.go.kr 병원정보 서비스가 느려(소량도 ~10s+) read-timeout을 넉넉히 둔다.
+      read-timeout-ms: ${HIRA_HOSP_INFO_READ_TIMEOUT_MS:90000}
+    disabled-facility:
+      # 한국사회보장정보원 장애인편의시설. 일반 지역정보로만 보존하며 펫 적합도에 사용하지 않는다.
+      base-url: ${DISABLED_FACILITY_API_BASE_URL:https://apis.data.go.kr/B554287/DisabledPersonConvenientFacility}
+      operation: ${DISABLED_FACILITY_OPERATION:getDisConvFaclList}
+      service-key: ${DISABLED_FACILITY_SERVICE_KEY_DECODED:${DATA_GO_KR_SERVICE_KEY_DECODED:}}
+      default-num-of-rows: ${DISABLED_FACILITY_NUM_OF_ROWS:100}
+      default-max-pages: ${DISABLED_FACILITY_MAX_PAGES:1}
+      connect-timeout-ms: 5000
+      read-timeout-ms: ${DISABLED_FACILITY_READ_TIMEOUT_MS:40000}
+    building-register:
+      # 국토부 건축HUB 건축물대장 표제부 (getBrTitleInfo, JSON). 매물 주소(필지)별 조회 → 엘리베이터 보강.
+      base-url: ${MOLIT_BLD_RGST_HUB_API_BASE_URL:https://apis.data.go.kr/1613000/BldRgstHubService}
+      operation: ${MOLIT_BLD_RGST_HUB_OPERATION:getBrTitleInfo}
+      service-key: ${MOLIT_BLD_RGST_HUB_SERVICE_KEY_DECODED:${DATA_GO_KR_SERVICE_KEY_DECODED:}}
+      connect-timeout-ms: 5000
+      read-timeout-ms: ${MOLIT_BLD_RGST_HUB_READ_TIMEOUT_MS:40000}
+    rtms-deal:
+      # 국토부 실거래가(XML). ⚠ data.go.kr WAF가 비-브라우저 UA를 막아 User-Agent 필수.
+      service-key: ${DATA_GO_KR_SERVICE_KEY_DECODED:}
+      user-agent: ${RTMS_USER_AGENT:Mozilla/5.0 (compatible; PetjariBot/1.0)}
+      connect-timeout-ms: 5000
+      read-timeout-ms: ${RTMS_READ_TIMEOUT_MS:40000}
+      # dealType별 엔드포인트. 아파트/연립다세대 × 매매/전월세 4종(공통 인증키 사용).
+      types:
+        APT_TRADE:
+          base-url: ${MOLIT_APT_TRADE_DEV_API_BASE_URL:https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev}
+          operation: ${MOLIT_APT_TRADE_DEV_OPERATION:getRTMSDataSvcAptTradeDev}
+        APT_RENT:
+          base-url: ${MOLIT_APT_RENT_API_BASE_URL:https://apis.data.go.kr/1613000/RTMSDataSvcAptRent}
+          operation: ${MOLIT_APT_RENT_OPERATION:getRTMSDataSvcAptRent}
+        RH_TRADE:
+          base-url: ${MOLIT_ROW_HOUSE_TRADE_API_BASE_URL:https://apis.data.go.kr/1613000/RTMSDataSvcRHTrade}
+          operation: ${MOLIT_ROW_HOUSE_TRADE_OPERATION:getRTMSDataSvcRHTrade}
+        RH_RENT:
+          base-url: ${MOLIT_ROW_HOUSE_RENT_API_BASE_URL:https://apis.data.go.kr/1613000/RTMSDataSvcRHRent}
+          operation: ${MOLIT_ROW_HOUSE_RENT_OPERATION:getRTMSDataSvcRHRent}
+        OFFI_TRADE:
+          base-url: ${MOLIT_OFFI_TRADE_API_BASE_URL:https://apis.data.go.kr/1613000/RTMSDataSvcOffiTrade}
+          operation: ${MOLIT_OFFI_TRADE_OPERATION:getRTMSDataSvcOffiTrade}
+        OFFI_RENT:
+          base-url: ${MOLIT_OFFI_RENT_API_BASE_URL:https://apis.data.go.kr/1613000/RTMSDataSvcOffiRent}
+          operation: ${MOLIT_OFFI_RENT_OPERATION:getRTMSDataSvcOffiRent}
+        SH_TRADE:
+          base-url: ${MOLIT_SH_TRADE_API_BASE_URL:https://apis.data.go.kr/1613000/RTMSDataSvcSHTrade}
+          operation: ${MOLIT_SH_TRADE_OPERATION:getRTMSDataSvcSHTrade}
+        SH_RENT:
+          base-url: ${MOLIT_SH_RENT_API_BASE_URL:https://apis.data.go.kr/1613000/RTMSDataSvcSHRent}
+          operation: ${MOLIT_SH_RENT_OPERATION:getRTMSDataSvcSHRent}
