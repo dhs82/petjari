@@ -6,7 +6,11 @@
 
 ```env
 VITE_KAKAO_MAP_APP_KEY=
+PETJARI_BACKEND_TARGET=
+PETJARI_AI_TARGET=
 ```
+
+`PETJARI_BACKEND_TARGET`과 `PETJARI_AI_TARGET`은 Vite 개발 서버의 REST/WebSocket proxy 대상이며 브라우저 번들에 노출되지 않는다. 기본값은 각각 `http://localhost:8080`, `http://localhost:8001`이다.
 
 ## Backend — DB·서버
 
