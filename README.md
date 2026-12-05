@@ -11,8 +11,8 @@
 <p align="center">
   <a href="#tech-stack">기술 스택</a> &nbsp;·&nbsp;
   <a href="#features">정책과 적합도</a> &nbsp;·&nbsp;
-  <a href="#screenshots">화면 둘러보기</a> &nbsp;·&nbsp;
-  <a href="#architecture">시스템 구조</a> &nbsp;·&nbsp;
+  <a href="#screenshots">실행 화면</a> &nbsp;·&nbsp;
+  <a href="#architecture">기술 아키텍처</a> &nbsp;·&nbsp;
   <a href="#getting-started">실행과 검증</a> &nbsp;·&nbsp;
   <a href="#documentation">상세 문서</a>
 </p>
@@ -114,7 +114,7 @@
 
 <a id="screenshots"></a>
 
-## 03. 화면으로 보는 펫자리
+## 03. 실행 화면
 
 <a href="docs/assets/readme/home.jpg"><img src="docs/assets/readme/home.jpg" alt="보호자와 반려견이 있는 집 이미지와 동반 매물 찾기 버튼이 보이는 홈" width="100%"></a>
 
@@ -129,7 +129,12 @@ Vue 앱을 로컬에서 실행해 촬영했습니다. 캡처 환경은 로그인
 
 <a id="architecture"></a>
 
-## 04. 시스템 구조
+## 04. 기술 아키텍처
+
+<a href="docs/assets/readme/architecture.png"><img src="docs/assets/readme/architecture.png" alt="Vue에서 Kakao 지도로 매물을 탐색하고 Spring Boot가 MySQL의 정책 데이터와 FastAPI의 사진 분석을 연결하는 펫자리 아키텍처" width="100%"></a>
+
+<details>
+<summary>요청 흐름을 Mermaid로 보기</summary>
 
 ```mermaid
 flowchart LR
@@ -139,6 +144,10 @@ flowchart LR
     S --> F["FastAPI · 가전과 가구 옵션 인식"]
     W --> K["Kakao 지도"]
 ```
+
+도식에 사용한 아이콘 · [Devicon](https://github.com/devicons/devicon/tree/v2.17.0) · [Simple Icons](https://github.com/simple-icons/simple-icons/tree/13.21.0)
+
+</details>
 
 반려동물 허용 조건과 안전 시설은 **등록자가 입력하고 중개사가 현장에서 확인**합니다. 사진 분석은 냉장고·침대 등 여섯 가지 가전·가구 옵션과 이미지 비율 왜곡을 점검합니다.
 
